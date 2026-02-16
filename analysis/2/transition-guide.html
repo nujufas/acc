@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transition Guide: Built-in ACC to External Python ACC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #e74c3c;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #e74c3c;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-left: 5px solid #e74c3c;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #c0392b;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .comparison-box {
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .analysis-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .analysis-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .comparison-box h3 {
+            color: white;
+            margin-top: 0;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .comparison-box ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .architecture {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border: 2px solid #dee2e6;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        .code-block .comment {
+            color: #95a5a6;
+        }
+        
+        .code-block .highlight {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .step-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: #ffc107;
+            color: #856404;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .warning-box {
+            background: #f8d7da;
+            border-left: 5px solid #e74c3c;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #dee2e6;
+        }
+        
+        th {
+            background: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e74c3c;
+        }
+        
+        .flow-diagram {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+        }
+        
+        .flow-step {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #e74c3c;
+            margin: 0 10px;
+        }
+        
+        .key-changes {
+            background: #fff3cd;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        
+        .change-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+        }
+        
+        .change-item strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Transition Guide: analysis/1 → analysis/2</h1>
+        
+        <div class="info-box">
+            <strong>Document Purpose:</strong> This guide explains the architectural transition from using esmini's built-in ACC controller (analysis/1) to implementing an external Python-based ACC controller (analysis/2).
+        </div>
+
+        <h2>📊 High-Level Comparison</h2>
+        
+        <div class="comparison">
+            <div class="comparison-box analysis-1">
+                <h3>analysis/1: Built-in ACC</h3>
+                <ul>
+                    <li><strong>Controller:</strong> esmini's native ACC</li>
+                    <li><strong>Language:</strong> C++ (internal)</li>
+                    <li><strong>Control:</strong> Fully automatic</li>
+                    <li><strong>Customization:</strong> Limited to parameters</li>
+                    <li><strong>Testing:</strong> Black-box validation</li>
+                    <li><strong>Data Access:</strong> Post-simulation only</li>
+                    <li><strong>Use Case:</strong> Quick testing, baseline</li>
+                </ul>
+            </div>
+            
+            <div class="comparison-box analysis-2">
+                <h3>analysis/2: External Python ACC</h3>
+                <ul>
+                    <li><strong>Controller:</strong> Custom Python implementation</li>
+                    <li><strong>Language:</strong> Python 3</li>
+                    <li><strong>Control:</strong> External, programmatic</li>
+                    <li><strong>Customization:</strong> Full algorithm control</li>
+                    <li><strong>Testing:</strong> White-box, inspectable</li>
+                    <li><strong>Data Access:</strong> Real-time during sim</li>
+                    <li><strong>Use Case:</strong> Development, tuning, research</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>🏗️ Architecture Change</h2>
+        
+        <h3>analysis/1 Architecture</h3>
+        <div class="architecture">
+            <div class="flow-diagram">
+                <div class="flow-step">OpenSCENARIO File</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">esmini Engine</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">Built-in ACC Controller</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">Ego Vehicle</div>
+            </div>
+            <p style="margin-top: 20px; color: #555;">
+                <strong>Flow:</strong> esmini reads scenario → activates internal ACC controller → controller directly commands ego vehicle speed → simulation runs to completion → output files generated
+            </p>
+        </div>
+
+        <h3>analysis/2 Architecture</h3>
+        <div class="architecture">
+            <div class="flow-diagram" style="display: flex; flex-direction: column; align-items: center;">
+                <div style="display: flex; align-items: center;">
+                    <div class="flow-step">Python ACC Controller</div>
+                    <span class="arrow">⟷</span>
+                    <div class="flow-step">esminiLib API</div>
+                    <span class="arrow">⟷</span>
+                    <div class="flow-step">esmini Engine</div>
+                </div>
+                <span class="arrow" style="transform: rotate(90deg); margin: 20px 0;">→</span>
+                <div class="flow-step">Ego Vehicle Control</div>
+            </div>
+            <p style="margin-top: 20px; color: #555;">
+                <strong>Flow:</strong> Python script initializes esmini via esminiLib → each simulation step: Python reads vehicle states → calculates ACC output → sends speed command → esmini updates vehicle → repeat until scenario complete
+            </p>
+        </div>
+
+        <h2>🔑 Key Changes Implemented</h2>
+        
+        <div class="key-changes">
+            <div class="change-item">
+                <strong>1. Scenario File Modification</strong><br>
+                File: <code>xosc/acc-test-external.xosc</code><br>
+                Changed controller from <code>ACCController</code> to <code>ExternalController</code> with property <code>esminiController="ExternalController"</code>
+            </div>
+            
+            <div class="change-item">
+                <strong>2. Python ACC Implementation</strong><br>
+                File: <code>acc_controller.py</code><br>
+                Implements complete ACC logic: distance calculation, time-gap control, proportional-derivative controller
+            </div>
+            
+            <div class="change-item">
+                <strong>3. esminiLib Integration</strong><br>
+                Uses Python bindings to esminiLib for:<br>
+                • Scenario initialization: <code>SE_Init()</code><br>
+                • Vehicle state queries: <code>SE_GetObjectPositionX/Y()</code>, <code>SE_GetObjectSpeed()</code><br>
+                • Control commands: <code>SE_ReportObjectSpeed()</code><br>
+                • Simulation stepping: <code>SE_Step()</code>
+            </div>
+            
+            <div class="change-item">
+                <strong>4. Control Loop</strong><br>
+                Python script runs at 50 Hz (20ms time step), reading states and sending commands each iteration
+            </div>
+        </div>
+
+        <h2>📝 Step-by-Step Transition</h2>
+
+        <div class="step-box">
+            <span class="step-number">1</span>
+            <strong>Copy Base Files</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Copy road geometry, 3D models, and vehicle catalogs from analysis/1 to analysis/2. These remain unchanged.
+                <div class="code-block" style="margin-top: 10px;">
+analysis/2/<br>
+├── xodr/straight_500m.xodr          <span class="comment"># Road geometry (copied)</span><br>
+├── models/straight_500m.osgb        <span class="comment"># 3D model (copied)</span><br>
+└── xosc/Catalogs/Vehicles/          <span class="comment"># Vehicle definitions (copied)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-box">
+            <span class="step-number">2</span>
+            <strong>Modify Scenario for External Control</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Create new scenario file: <code>xosc/acc-test-external.xosc</code>
+                <div class="code-block" style="margin-top: 10px;">
+<span class="comment">&lt;!-- BEFORE (analysis/1): Built-in ACC --&gt;</span><br>
+&lt;ObjectController&gt;<br>
+    &lt;Controller name="<span class="highlight">ACCController</span>"&gt;<br>
+        &lt;Properties&gt;<br>
+            &lt;Property name="timeGap" value="1.0" /&gt;<br>
+            &lt;Property name="mode" value="override" /&gt;<br>
+            &lt;Property name="setSpeed" value="33.33" /&gt;<br>
+        &lt;/Properties&gt;<br>
+    &lt;/Controller&gt;<br>
+&lt;/ObjectController&gt;<br>
+<br>
+<span class="comment">&lt;!-- AFTER (analysis/2): External Controller --&gt;</span><br>
+&lt;ObjectController&gt;<br>
+    &lt;Controller name="<span class="highlight">ExternalController</span>"&gt;<br>
+        &lt;Properties&gt;<br>
+            &lt;Property name="<span class="highlight">esminiController</span>" value="<span class="highlight">ExternalController</span>" /&gt;<br>
+        &lt;/Properties&gt;<br>
+    &lt;/Controller&gt;<br>
+&lt;/ObjectController&gt;
+                </div>
+                <p style="margin-top: 10px; color: #555;">
+                    <strong>Key Change:</strong> Remove ACC-specific properties. The <code>esminiController</code> property tells esmini to expect external control via API.
+                </p>
+            </div>
+        </div>
+
+        <div class="step-box">
+            <span class="step-number">3</span>
+            <strong>Implement Python ACC Controller</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Create <code>acc_controller.py</code> with the following components:
+                
+                <h4 style="margin-top: 15px;">A. Import esminiLib</h4>
+                <div class="code-block">
+<span class="highlight">import sys</span><br>
+<span class="highlight">sys.path.append("../../esmini/bin")</span><br>
+<span class="highlight">from esminiLib import *</span>
+                </div>
+                
+                <h4 style="margin-top: 15px;">B. ACC Controller Class</h4>
+                <div class="code-block">
+<span class="highlight">class ACCController:</span><br>
+    <span class="comment"># Parameters</span><br>
+    time_gap = 1.0          <span class="comment"># Desired time headway (seconds)</span><br>
+    set_speed_ms = 33.33    <span class="comment"># Target speed (m/s)</span><br>
+    max_accel = 3.0         <span class="comment"># Max acceleration (m/s²)</span><br>
+    max_decel = 8.0         <span class="comment"># Max deceleration (m/s²)</span><br>
+    <br>
+    <span class="comment"># Control gains (tunable)</span><br>
+    kp_distance = 0.5       <span class="comment"># Proportional gain for distance</span><br>
+    kp_velocity = 0.8       <span class="comment"># Proportional gain for velocity</span><br>
+    kd = 0.3                <span class="comment"># Derivative gain</span>
+                </div>
+                
+                <h4 style="margin-top: 15px;">C. Control Algorithm</h4>
+                <div class="code-block">
+<span class="highlight">def calculate_control(ego_state, target_state, dt):</span><br>
+    <span class="comment"># Calculate relative distance</span><br>
+    distance = sqrt((target.x - ego.x)² + (target.y - ego.y)²)<br>
+    <br>
+    <span class="comment"># Calculate desired following distance</span><br>
+    desired_distance = time_gap * ego.speed + 5.0  <span class="comment"># +5m safety margin</span><br>
+    <br>
+    <span class="comment"># Calculate distance error</span><br>
+    distance_error = desired_distance - distance<br>
+    <br>
+    <span class="comment"># PD Controller</span><br>
+    accel = -kp_distance * distance_error <br>
+            - kp_velocity * (ego.speed - target.speed)<br>
+            - kd * distance_error_derivative<br>
+    <br>
+    <span class="comment"># Apply limits</span><br>
+    accel = clamp(accel, -max_decel, max_accel)<br>
+    <br>
+    return accel
+                </div>
+                
+                <h4 style="margin-top: 15px;">D. Main Control Loop</h4>
+                <div class="code-block">
+<span class="highlight">while SE_GetQuitFlag() == 0:</span><br>
+    <span class="comment"># Step simulation</span><br>
+    SE_Step()<br>
+    <br>
+    <span class="comment"># Get vehicle states</span><br>
+    ego_state = get_vehicle_state(ego_id)<br>
+    target_state = get_vehicle_state(target_id)<br>
+    <br>
+    <span class="comment"># Calculate ACC control</span><br>
+    accel = acc.calculate_control(ego_state, target_state, dt)<br>
+    <br>
+    <span class="comment"># Apply control</span><br>
+    new_speed = ego_state['speed'] + accel * dt<br>
+    SE_ReportObjectSpeed(ego_id, new_speed)<br>
+    <br>
+    time.sleep(dt)  <span class="comment"># 20ms time step</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-box">
+            <span class="step-number">4</span>
+            <strong>Create Run Script</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Create <code>run.sh</code> that executes the Python controller:
+                <div class="code-block" style="margin-top: 10px;">
+#!/bin/bash<br>
+python3 acc_controller.py
+                </div>
+                <p style="margin-top: 10px; color: #555;">
+                    <strong>Note:</strong> Unlike analysis/1, we don't call esmini directly. The Python script initializes and controls esmini internally.
+                </p>
+            </div>
+        </div>
+
+        <h2>📚 API Reference</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>esminiLib Function</th>
+                    <th>Purpose</th>
+                    <th>Usage in ACC</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>SE_Init(scenario, ...)</code></td>
+                    <td>Initialize esmini with scenario file</td>
+                    <td>Called once at startup</td>
+                </tr>
+                <tr>
+                    <td><code>SE_Step()</code></td>
+                    <td>Advance simulation by one timestep</td>
+                    <td>Called every control loop iteration</td>
+                </tr>
+                <tr>
+                    <td><code>SE_GetObjectPositionX/Y/Z(id)</code></td>
+                    <td>Get vehicle position</td>
+                    <td>Used to calculate distance</td>
+                </tr>
+                <tr>
+                    <td><code>SE_GetObjectSpeed(id)</code></td>
+                    <td>Get vehicle speed (m/s)</td>
+                    <td>Used for speed control</td>
+                </tr>
+                <tr>
+                    <td><code>SE_GetObjectLaneId(id)</code></td>
+                    <td>Get current lane</td>
+                    <td>Check if vehicles in same lane</td>
+                </tr>
+                <tr>
+                    <td><code>SE_ReportObjectSpeed(id, speed)</code></td>
+                    <td>Set vehicle speed</td>
+                    <td>Apply ACC control output</td>
+                </tr>
+                <tr>
+                    <td><code>SE_GetSimulationTime()</code></td>
+                    <td>Get current simulation time</td>
+                    <td>Logging and timing</td>
+                </tr>
+                <tr>
+                    <td><code>SE_GetQuitFlag()</code></td>
+                    <td>Check if simulation should end</td>
+                    <td>Control loop condition</td>
+                </tr>
+                <tr>
+                    <td><code>SE_Close()</code></td>
+                    <td>Cleanup and close esmini</td>
+                    <td>Called at shutdown</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>🎯 ACC Algorithm Details</h2>
+        
+        <h3>Control Modes</h3>
+        <div class="info-box">
+            <strong>1. Cruise Control Mode</strong><br>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>Active when: No vehicle ahead or target in different lane</li>
+                <li>Behavior: Accelerate/decelerate to reach set speed (120 km/h)</li>
+                <li>Control law: <code>accel = kp_velocity × (set_speed - ego_speed)</code></li>
+            </ul>
+        </div>
+        
+        <div class="info-box">
+            <strong>2. Following Mode</strong><br>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>Active when: Target vehicle in same lane within range</li>
+                <li>Behavior: Maintain time gap while not exceeding set speed</li>
+                <li>Control law: PD controller on distance error + velocity damping</li>
+            </ul>
+        </div>
+
+        <h3>Controller Equations</h3>
+        <div class="code-block">
+<span class="comment">// Desired following distance</span><br>
+desired_distance = time_gap × ego_speed + safety_margin<br>
+                 = 1.0 × ego_speed + 5.0  <span class="comment">(meters)</span><br>
+<br>
+<span class="comment">// Distance error (positive = too close)</span><br>
+distance_error = desired_distance - actual_distance<br>
+<br>
+<span class="comment">// Relative velocity (positive = closing in)</span><br>
+relative_velocity = ego_speed - target_speed<br>
+<br>
+<span class="comment">// PD Control Law</span><br>
+accel = -kp_distance × distance_error<br>
+        - kp_velocity × relative_velocity<br>
+        - kd × d(distance_error)/dt<br>
+<br>
+<span class="comment">// With limits</span><br>
+accel = clamp(accel, -max_decel, max_accel)<br>
+      = clamp(accel, -8.0, 3.0)  <span class="comment">(m/s²)</span>
+        </div>
+
+        <h3>Tunable Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Default Value</th>
+                    <th>Effect</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>time_gap</code></td>
+                    <td>1.0 seconds</td>
+                    <td>Shorter = closer following, Longer = more conservative</td>
+                </tr>
+                <tr>
+                    <td><code>kp_distance</code></td>
+                    <td>0.5</td>
+                    <td>Higher = stronger distance correction, risk of oscillation</td>
+                </tr>
+                <tr>
+                    <td><code>kp_velocity</code></td>
+                    <td>0.8</td>
+                    <td>Higher = faster speed matching, better damping</td>
+                </tr>
+                <tr>
+                    <td><code>kd</code></td>
+                    <td>0.3</td>
+                    <td>Higher = more damping, smoother response</td>
+                </tr>
+                <tr>
+                    <td><code>max_accel</code></td>
+                    <td>3.0 m/s²</td>
+                    <td>Maximum comfortable acceleration</td>
+                </tr>
+                <tr>
+                    <td><code>max_decel</code></td>
+                    <td>8.0 m/s²</td>
+                    <td>Maximum braking capability</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>🔬 Testing & Validation</h2>
+        
+        <h3>Running the Tests</h3>
+        
+        <div class="code-block">
+<span class="comment"># analysis/1: Built-in ACC</span><br>
+cd analysis/1<br>
+./run.sh<br>
+<br>
+<span class="comment"># analysis/2: External Python ACC</span><br>
+cd analysis/2<br>
+./run.sh
+        </div>
+
+        <h3>Expected Behavior</h3>
+        <div class="success-box">
+            Both implementations should produce similar results:
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>✓ Ego vehicle approaches target and maintains ~1s time gap</li>
+                <li>✓ Responds to target's lane change (cut-out at t=5s, cut-in at t=7s)</li>
+                <li>✓ Brakes when target brakes (t=11s, t=20s)</li>
+                <li>✓ Accelerates when target accelerates (t=17s)</li>
+                <li>✓ Never exceeds set speed (120 km/h)</li>
+                <li>✓ No collisions occur</li>
+            </ul>
+        </div>
+
+        <h3>Console Output (analysis/2)</h3>
+        <div class="code-block">
+Time   EgoSpd   TgtSpd     Dist    Accel       Mode<br>
+------------------------------------------------------------<br>
+  0.00   120.00    30.00    80.00    -5.23  FOLLOWING<br>
+  0.50   117.38    30.00    75.42    -4.87  FOLLOWING<br>
+  1.00   114.95    30.00    71.12    -4.53  FOLLOWING<br>
+  ...<br>
+  5.00    45.23    30.00    20.15     2.14     CRUISE  <span class="comment">(target changes lane)</span><br>
+  5.50    46.30      ---      ---     2.89     CRUISE<br>
+  ...<br>
+  7.00    52.84    30.12    18.45    -3.21  FOLLOWING  <span class="comment">(target cuts back in)</span><br>
+  7.50    51.23    30.15    16.87    -2.95  FOLLOWING<br>
+  ...
+        </div>
+
+        <h2>✅ Advantages of analysis/2</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Advantage</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Full Control</strong></td>
+                    <td>Implement any ACC algorithm - modify gains, add new features, experiment with ML</td>
+                </tr>
+                <tr>
+                    <td><strong>Real-time Inspection</strong></td>
+                    <td>Log any internal state - distance, acceleration, control mode, decision rationale</td>
+                </tr>
+                <tr>
+                    <td><strong>Easy Debugging</strong></td>
+                    <td>Print statements, breakpoints, step through code in debugger</td>
+                </tr>
+                <tr>
+                    <td><strong>Rapid Prototyping</strong></td>
+                    <td>Change algorithm and re-run immediately - no C++ compilation</td>
+                </tr>
+                <tr>
+                    <td><strong>Integration Ready</strong></td>
+                    <td>Base for integration with real vehicle systems, hardware-in-loop testing</td>
+                </tr>
+                <tr>
+                    <td><strong>Educational</strong></td>
+                    <td>See exactly how ACC works - modify and observe effects</td>
+                </tr>
+                <tr>
+                    <td><strong>Extensible</strong></td>
+                    <td>Add sensor models, communication delays, sensor fusion, prediction</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>⚠️ Considerations</h2>
+        
+        <div class="warning-box">
+            <strong>Performance:</strong> Python control loop runs at ~50 Hz. For higher frequency control (>100 Hz), consider C++ implementation or optimize Python code.
+        </div>
+        
+        <div class="warning-box">
+            <strong>Timing:</strong> The <code>time.sleep(dt)</code> approach provides approximate timing. For precise timing, consider using esmini's <code>--fixed_timestep</code> mode.
+        </div>
+        
+        <div class="warning-box">
+            <strong>esminiLib Availability:</strong> Ensure esminiLib Python bindings are properly installed and accessible. The script adds <code>../../esmini/bin</code> to Python path.
+        </div>
+
+        <h2>🚀 Next Steps</h2>
+        
+        <div class="step-box">
+            <span class="step-number">1</span>
+            <strong>Run Both Tests</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Execute analysis/1 and analysis/2, compare behavior visually and via logs
+            </div>
+        </div>
+        
+        <div class="step-box">
+            <span class="step-number">2</span>
+            <strong>Tune Controller Gains</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Modify <code>kp_distance</code>, <code>kp_velocity</code>, <code>kd</code> in acc_controller.py to optimize performance
+            </div>
+        </div>
+        
+        <div class="step-box">
+            <span class="step-number">3</span>
+            <strong>Add Data Logging</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Enhance acc_controller.py to write CSV files with detailed state/control data for analysis
+            </div>
+        </div>
+        
+        <div class="step-box">
+            <span class="step-number">4</span>
+            <strong>Implement Advanced Features</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Add features like: predictive ACC, cut-in detection, multi-vehicle awareness, sensor simulation
+            </div>
+        </div>
+        
+        <div class="step-box">
+            <span class="step-number">5</span>
+            <strong>Integration with Real System</strong><br>
+            <div style="margin-left: 50px; margin-top: 10px;">
+                Use this as foundation for connecting to actual vehicle CAN bus, SOME/IP middleware, or other interfaces
+            </div>
+        </div>
+
+        <h2>📁 File Structure Comparison</h2>
+        
+        <div class="code-block">
+analysis/1/                              analysis/2/<br>
+├── xosc/                                ├── xosc/<br>
+│   ├── <span class="highlight">acc-test.xosc</span>                   │   ├── <span class="highlight">acc-test-external.xosc</span><br>
+│   └── Catalogs/Vehicles/               │   └── Catalogs/Vehicles/<br>
+├── xodr/straight_500m.xodr              ├── xodr/straight_500m.xodr<br>
+├── models/straight_500m.osgb            ├── models/straight_500m.osgb<br>
+└── run.sh  <span class="comment">(calls esmini directly)</span>       ├── <span class="highlight">acc_controller.py</span>  <span class="comment">(NEW)</span><br>
+                                         └── run.sh  <span class="comment">(calls Python script)</span>
+        </div>
+
+        <h2>📖 Summary</h2>
+        
+        <p>The transition from analysis/1 to analysis/2 represents a shift from <strong>black-box testing</strong> to <strong>white-box development</strong>:</p>
+        
+        <ul style="margin-left: 30px; margin-top: 15px; line-height: 2;">
+            <li><strong>analysis/1</strong> is ideal for quickly validating esmini scenarios and establishing baseline ACC behavior</li>
+            <li><strong>analysis/2</strong> provides complete control over the ACC algorithm, enabling development, tuning, and integration</li>
+            <li>Both use the same test scenario (vehicle positions, target maneuvers, timing)</li>
+            <li>The external Python controller in analysis/2 serves as a foundation for your own ACC application</li>
+            <li>Real-time data access enables integration with other systems (SOME/IP, CommonAPI, CAN, etc.)</li>
+        </ul>
+
+        <div class="success-box" style="margin-top: 30px;">
+            <strong>🎯 You are now ready to:</strong>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>Run and compare both implementations</li>
+                <li>Modify the Python ACC controller for your needs</li>
+                <li>Integrate esmini data with your ACC application</li>
+                <li>Develop and test advanced ACC features</li>
+            </ul>
+        </div>
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #dee2e6;">
+        
+        <p style="text-align: center; color: #7f8c8d; margin-top: 30px;">
+            <strong>Document Generated:</strong> February 16, 2026<br>
+            <strong>Transition:</strong> analysis/1 (Built-in ACC) → analysis/2 (External Python ACC)<br>
+            <strong>esmini Version:</strong> v2.59.0
+        </p>
+    </div>
+</body>
+</html>
