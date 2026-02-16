@@ -8,17 +8,69 @@ import sys
 import os
 import time
 import math
+import ctypes
 
-# Add esmini lib path
+# Load esmini library
 ESMINI_LIB_PATH = os.path.abspath("../../esmini/bin")
-sys.path.append(ESMINI_LIB_PATH)
 
 try:
-    from esminiLib import *
-except ImportError:
-    print(f"ERROR: Could not import esminiLib from {ESMINI_LIB_PATH}")
-    print("Make sure esmini Python bindings are available")
+    if sys.platform == "linux" or sys.platform == "linux2":
+        se = ctypes.CDLL(os.path.join(ESMINI_LIB_PATH, "libesminiLib.so"))
+    elif sys.platform == "darwin":
+        se = ctypes.CDLL(os.path.join(ESMINI_LIB_PATH, "libesminiLib.dylib"))
+    elif sys.platform == "win32":
+        se = ctypes.CDLL(os.path.join(ESMINI_LIB_PATH, "esminiLib.dll"))
+    else:
+        print(f"ERROR: Unsupported platform: {sys.platform}")
+        sys.exit(1)
+    print(f"Loaded esminiLib from: {ESMINI_LIB_PATH}")
+except Exception as e:
+    print(f"ERROR: Could not load esminiLib from {ESMINI_LIB_PATH}")
+    print(f"Error: {e}")
     sys.exit(1)
+
+# Define SE_ScenarioObjectState structure
+class SE_ScenarioObjectState(ctypes.Structure):
+    _fields_ = [
+        ("id", ctypes.c_int),
+        ("model_id", ctypes.c_int),
+        ("ctrl_type", ctypes.c_int),
+        ("timestamp", ctypes.c_float),
+        ("x", ctypes.c_float),
+        ("y", ctypes.c_float),
+        ("z", ctypes.c_float),
+        ("h", ctypes.c_float),
+        ("p", ctypes.c_float),
+        ("r", ctypes.c_float),
+        ("roadId", ctypes.c_int),
+        ("junctionId", ctypes.c_int),
+        ("t", ctypes.c_float),
+        ("laneId", ctypes.c_int),
+        ("laneOffset", ctypes.c_float),
+        ("s", ctypes.c_float),
+        ("speed", ctypes.c_float),
+        ("centerOffsetX", ctypes.c_float),
+        ("centerOffsetY", ctypes.c_float),
+        ("centerOffsetZ", ctypes.c_float),
+        ("width", ctypes.c_float),
+        ("length", ctypes.c_float),
+        ("height", ctypes.c_float),
+        ("objectType", ctypes.c_int),
+        ("objectCategory", ctypes.c_int),
+        ("wheel_angle", ctypes.c_float),
+        ("wheel_rot", ctypes.c_float),
+        ("visibilityMask", ctypes.c_int),
+    ]
+
+# Configure return types for esmini functions
+se.SE_GetObjectState.argtypes = [ctypes.c_int, ctypes.POINTER(SE_ScenarioObjectState)]
+se.SE_GetObjectState.restype = ctypes.c_int
+se.SE_GetSimulationTime.restype = ctypes.c_float
+se.SE_GetQuitFlag.restype = ctypes.c_int
+se.SE_Step.restype = ctypes.c_int
+se.SE_Init.restype = ctypes.c_int
+se.SE_ReportObjectSpeed.argtypes = [ctypes.c_int, ctypes.c_float]
+se.SE_ReportObjectSpeed.restype = ctypes.c_int
 
 
 class ACCController:
@@ -135,14 +187,18 @@ class ACCController:
 
 def get_vehicle_state(obj_index):
     """Get vehicle state from esmini"""
+    state_struct = SE_ScenarioObjectState()
+    if se.SE_GetObjectState(obj_index, ctypes.byref(state_struct)) != 0:
+        raise Exception(f"Failed to get state for object {obj_index}")
+    
     state = {
-        'x': SE_GetObjectPositionX(obj_index),
-        'y': SE_GetObjectPositionY(obj_index),
-        'z': SE_GetObjectPositionZ(obj_index),
-        'speed': SE_GetObjectSpeed(obj_index),
-        'heading': SE_GetObjectHeading(obj_index),
-        'lane_id': SE_GetObjectLaneId(obj_index),
-        'road_id': SE_GetObjectRoadId(obj_index),
+        'x': state_struct.x,
+        'y': state_struct.y,
+        'z': state_struct.z,
+        'speed': state_struct.speed,
+        'heading': state_struct.h,
+        'lane_id': state_struct.laneId,
+        'road_id': state_struct.roadId,
     }
     return state
 
@@ -159,7 +215,7 @@ def main():
     print(f"Loading scenario: {scenario_file}")
     
     # Initialize esmini with external control
-    if SE_Init(scenario_file, 0, 1, 0, 0) != 0:
+    if se.SE_Init(scenario_file.encode('ascii'), 0, 1, 0, 0) != 0:
         print("ERROR: Failed to initialize esmini")
         sys.exit(1)
     
@@ -188,12 +244,12 @@ def main():
     print("-"*60)
     
     try:
-        while SE_GetQuitFlag() == 0:
+        while se.SE_GetQuitFlag() == 0:
             # Step simulation
-            if SE_Step() != 0:
+            if se.SE_Step() != 0:
                 break
             
-            current_time = SE_GetSimulationTime()
+            current_time = se.SE_GetSimulationTime()
             
             # Get vehicle states
             ego_state = get_vehicle_state(ego_id)
@@ -208,7 +264,7 @@ def main():
             accel = acc.calculate_control(ego_state, target_state, dt)
             
             # Apply control to ego vehicle
-            SE_ReportObjectSpeed(ego_id, ego_state['speed'] + accel * dt)
+            se.SE_ReportObjectSpeed(ego_id, ego_state['speed'] + accel * dt)
             
             # Print status every 0.5 seconds
             if current_time - prev_time >= 0.5:
@@ -237,7 +293,7 @@ def main():
         print("\n" + "="*60)
         print("Simulation ended")
         print("="*60)
-        SE_Close()
+        se.SE_Close()
 
 
 if __name__ == "__main__":
