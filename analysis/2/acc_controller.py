@@ -148,6 +148,12 @@ class ACCController:
         # Distance error (positive = too close, negative = too far)
         distance_error = desired_distance - distance
         
+        # Time-to-collision check
+        if relative_velocity > 0 and distance > 0:
+            ttc = distance / relative_velocity
+        else:
+            ttc = float('inf')
+        
         # Derivative of distance error
         if dt > 0:
             distance_error_rate = (distance_error - self.prev_distance_error) / dt
@@ -155,15 +161,17 @@ class ACCController:
             distance_error_rate = 0.0
         
         # ACC control law: proportional + derivative control
-        # Negative error (too far) -> accelerate
-        # Positive error (too close) -> decelerate
-        accel = (-self.kp_distance * distance_error 
-                 - self.kp_velocity * relative_velocity
-                 - self.kd * distance_error_rate)
+        # If closing in too fast, apply stronger braking
+        if ttc < 3.0 and distance < desired_distance:  # Emergency braking condition
+            accel = -self.max_decel * 0.5  # Strong deceleration
+        elif distance_error > 0:  # Too close
+            accel = -self.kp_distance * distance_error - self.kp_velocity * relative_velocity
+        else:  # Too far - accelerate towards set speed
+            accel = min(self.max_accel, -self.kp_distance * distance_error - self.kp_velocity * relative_velocity * 0.5)
         
-        # Limit to set speed
+        # Limit acceleration to not exceed set speed
         if ego_speed >= self.set_speed_ms and accel > 0:
-            accel = 0.0
+            accel = min(0.0, accel)  # Allow deceleration, prevent acceleration
         
         # Apply acceleration limits
         accel = max(-self.max_decel, min(self.max_accel, accel))
@@ -214,12 +222,13 @@ def main():
     
     print(f"Loading scenario: {scenario_file}")
     
-    # Initialize esmini with external control
+    # Initialize esmini with external control (headless mode for testing)
     if se.SE_Init(scenario_file.encode('ascii'), 0, 1, 0, 0) != 0:
         print("ERROR: Failed to initialize esmini")
         sys.exit(1)
     
     print("esmini initialized successfully")
+    print("Starting to read vehicle states...")
     
     # Get object indices
     ego_id = 0  # Ego vehicle (first object)
@@ -242,9 +251,12 @@ def main():
     print("="*60)
     print(f"{'Time':>6} {'EgoSpd':>8} {'TgtSpd':>8} {'Dist':>8} {'Accel':>8} {'Mode':>10}")
     print("-"*60)
+    sys.stdout.flush()
     
     try:
+        iteration = 0
         while se.SE_GetQuitFlag() == 0:
+            iteration += 1
             # Step simulation
             if se.SE_Step() != 0:
                 break
@@ -264,7 +276,8 @@ def main():
             accel = acc.calculate_control(ego_state, target_state, dt)
             
             # Apply control to ego vehicle
-            se.SE_ReportObjectSpeed(ego_id, ego_state['speed'] + accel * dt)
+            new_speed = max(0.0, ego_state['speed'] + accel * dt)  # Prevent negative speed
+            se.SE_ReportObjectSpeed(ego_id, new_speed)
             
             # Print status every 0.5 seconds
             if current_time - prev_time >= 0.5:
@@ -277,10 +290,10 @@ def main():
                         {'x': target_state['x'], 'y': target_state['y']}
                     )
                     mode = "FOLLOWING"
-                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {target_speed_kmh:8.2f} {distance:8.2f} {accel:8.2f} {mode:>10}")
+                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {target_speed_kmh:8.2f} {distance:8.2f} {accel:8.2f} {mode:>10} EgoPos={ego_state['x']:6.1f}")
                 else:
                     mode = "CRUISE"
-                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {'---':>8} {'---':>8} {accel:8.2f} {mode:>10}")
+                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {'---':>8} {'---':>8} {accel:8.2f} {mode:>10} EgoPos={ego_state['x']:6.1f}")
                 
                 prev_time = current_time
             

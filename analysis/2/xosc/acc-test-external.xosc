@@ -62,7 +62,7 @@
                      <SpeedAction>
                         <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0.0"/>
                         <SpeedActionTarget>
-                           <AbsoluteTargetSpeed value="${$EgoSpeed / 3.6}"/>
+                           <AbsoluteTargetSpeed value="1.0"/>
                         </SpeedActionTarget>
                      </SpeedAction>
                   </LongitudinalAction>
