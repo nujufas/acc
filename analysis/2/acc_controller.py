@@ -249,7 +249,7 @@ def main():
     print("\n" + "="*60)
     print("Starting ACC control loop...")
     print("="*60)
-    print(f"{'Time':>6} {'EgoSpd':>8} {'TgtSpd':>8} {'Dist':>8} {'Accel':>8} {'Mode':>10}")
+    print(f"{'Time':>6} {'EgoSpd':>8} {'TgtSpd':>8} {'Dist':>8} {'Accel':>8} {'Mode':>10} {'EgoPos':>8}")
     print("-"*60)
     sys.stdout.flush()
     
@@ -275,8 +275,10 @@ def main():
             # Calculate control
             accel = acc.calculate_control(ego_state, target_state, dt)
             
-            # Apply control to ego vehicle
-            new_speed = max(0.0, ego_state['speed'] + accel * dt)  # Prevent negative speed
+            # Apply control - integrate acceleration to get new speed
+            new_speed = max(0.0, ego_state['speed'] + accel * dt)
+            
+            # Report speed to esmini - with mode=additive, default controller will handle position update
             se.SE_ReportObjectSpeed(ego_id, new_speed)
             
             # Print status every 0.5 seconds
@@ -290,10 +292,10 @@ def main():
                         {'x': target_state['x'], 'y': target_state['y']}
                     )
                     mode = "FOLLOWING"
-                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {target_speed_kmh:8.2f} {distance:8.2f} {accel:8.2f} {mode:>10} EgoPos={ego_state['x']:6.1f}")
+                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {target_speed_kmh:8.2f} {distance:8.2f} {accel:8.2f} {mode:>10} EgoPos={ego_state['x']:7.1f}", flush=True)
                 else:
                     mode = "CRUISE"
-                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {'---':>8} {'---':>8} {accel:8.2f} {mode:>10} EgoPos={ego_state['x']:6.1f}")
+                    print(f"{current_time:6.2f} {ego_speed_kmh:8.2f} {'---':>8} {'---':>8} {accel:8.2f} {mode:>10} EgoPos={ego_state['x']:7.1f}", flush=True)
                 
                 prev_time = current_time
             

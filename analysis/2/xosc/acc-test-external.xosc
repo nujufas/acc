@@ -38,6 +38,7 @@
             <Controller name="ExternalController">
                 <Properties>
                     <Property name="esminiController" value="ExternalController" />
+                    <Property name="mode" value="additive" />
                 </Properties>
             </Controller>            
          </ObjectController>         
