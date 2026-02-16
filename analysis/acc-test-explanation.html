@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACC Test Case - Detailed Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #2980b9;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .overview-box {
+            background: #e8f4f8;
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .parameter-card {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            transition: transform 0.2s;
+        }
+        
+        .parameter-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .parameter-name {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .parameter-value {
+            color: #e74c3c;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+        }
+        
+        .parameter-desc {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .road-visualization {
+            margin: 30px 0;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        
+        .road {
+            position: relative;
+            height: 150px;
+            background: #34495e;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        
+        .lane {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            border-bottom: 3px dashed #f39c12;
+        }
+        
+        .lane-1 {
+            top: 0;
+            border-top: 3px solid white;
+        }
+        
+        .lane-2 {
+            top: 50%;
+            border-bottom: 3px solid white;
+        }
+        
+        .vehicle {
+            position: absolute;
+            width: 60px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .ego-vehicle {
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+            color: #2c3e50;
+            top: 57px;
+        }
+        
+        .target-vehicle {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            top: 57px;
+        }
+        
+        .timeline {
+            margin: 30px 0;
+            position: relative;
+            padding-left: 50px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #3498db;
+        }
+        
+        .timeline-event {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 6px;
+            margin-left: 20px;
+        }
+        
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            border: 4px solid white;
+            box-shadow: 0 0 0 2px #3498db;
+        }
+        
+        .timeline-time {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        
+        .event-description {
+            margin-top: 10px;
+            color: #555;
+        }
+        
+        .event-ego {
+            border-color: #95a5a6;
+        }
+        
+        .event-ego::before {
+            background: #95a5a6;
+            box-shadow: 0 0 0 2px #95a5a6;
+        }
+        
+        .event-ego .timeline-time {
+            background: #95a5a6;
+        }
+        
+        .event-target {
+            border-color: #e74c3c;
+        }
+        
+        .event-target::before {
+            background: #e74c3c;
+            box-shadow: 0 0 0 2px #e74c3c;
+        }
+        
+        .event-target .timeline-time {
+            background: #e74c3c;
+        }
+        
+        .controller-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .controller-property {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .property-label {
+            font-weight: bold;
+            width: 150px;
+            color: #856404;
+        }
+        
+        .property-value {
+            color: #e74c3c;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .diagram {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .diagram svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e74c3c;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #dee2e6;
+        }
+        
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .phase-diagram {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .phase {
+            flex: 1;
+            min-width: 200px;
+            margin: 10px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .phase h4 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .phase-time {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 ACC Test Case - Detailed Analysis</h1>
+        
+        <div class="overview-box">
+            <h3>📋 Test Overview</h3>
+            <p>This OpenSCENARIO test case demonstrates and validates an <strong>Adaptive Cruise Control (ACC)</strong> system. The test involves two vehicles:</p>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li><strong>Ego Vehicle (White Car)</strong>: Equipped with ACC controller</li>
+                <li><strong>Target Vehicle (Red Car)</strong>: Performs various maneuvers to test the ACC response</li>
+            </ul>
+            <p style="margin-top: 10px;"><strong>Test File:</strong> <code>acc-test.xosc</code></p>
+            <p><strong>Road:</strong> <code>straight_500m.xodr</code> (500-meter straight road with 2 lanes)</p>
+        </div>
+
+        <h2>🎯 Test Objectives</h2>
+        <p>The test exercises the ACC system's ability to:</p>
+        <ol style="margin-left: 30px; margin-top: 10px;">
+            <li><strong>Maintain safe following distance</strong> when approaching a slower vehicle</li>
+            <li><strong>Respond to lane changes</strong> (cut-in and cut-out scenarios)</li>
+            <li><strong>Handle emergency braking</strong> from the leading vehicle</li>
+            <li><strong>Adapt to acceleration</strong> of the leading vehicle</li>
+            <li><strong>React to multiple braking events</strong></li>
+        </ol>
+
+        <h2>⚙️ Test Parameters</h2>
+        <p>The scenario is configurable through the following parameters:</p>
+        
+        <div class="parameter-grid">
+            <div class="parameter-card">
+                <div class="parameter-name">HostVehicle</div>
+                <div class="parameter-value">car_white</div>
+                <div class="parameter-desc">Model of the ego vehicle</div>
+            </div>
+            
+            <div class="parameter-card">
+                <div class="parameter-name">TargetVehicle</div>
+                <div class="parameter-value">car_red</div>
+                <div class="parameter-desc">Model of the target vehicle</div>
+            </div>
+            
+            <div class="parameter-card">
+                <div class="parameter-name">EgoSpeed</div>
+                <div class="parameter-value">120 km/h</div>
+                <div class="parameter-desc">Initial speed of ego vehicle</div>
+            </div>
+            
+            <div class="parameter-card">
+                <div class="parameter-name">TargetSpeed</div>
+                <div class="parameter-value">30 km/h</div>
+                <div class="parameter-desc">Initial speed of target vehicle</div>
+            </div>
+            
+            <div class="parameter-card">
+                <div class="parameter-name">EgoS</div>
+                <div class="parameter-value">20 m</div>
+                <div class="parameter-desc">Initial position of ego vehicle</div>
+            </div>
+            
+            <div class="parameter-card">
+                <div class="parameter-name">TargetS</div>
+                <div class="parameter-value">100 m</div>
+                <div class="parameter-desc">Initial position of target vehicle</div>
+            </div>
+        </div>
+
+        <h3>⏱️ Timing Parameters</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value (seconds)</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>LaneChange1Time</code></td>
+                    <td>5.0</td>
+                    <td>When target vehicle changes to adjacent lane</td>
+                </tr>
+                <tr>
+                    <td><code>LaneChange2Time</code></td>
+                    <td>7.0</td>
+                    <td>When target vehicle cuts back in front of ego</td>
+                </tr>
+                <tr>
+                    <td><code>BrakeTime</code></td>
+                    <td>11.0</td>
+                    <td>When target vehicle begins first braking</td>
+                </tr>
+                <tr>
+                    <td><code>AccelerateTime</code></td>
+                    <td>17.0</td>
+                    <td>When target vehicle accelerates</td>
+                </tr>
+                <tr>
+                    <td><code>Brake2Time</code></td>
+                    <td>20.0</td>
+                    <td>When target vehicle begins second braking</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>🎮 ACC Controller Configuration</h2>
+        <div class="controller-box">
+            <h3>Controller Properties</h3>
+            <div class="controller-property">
+                <span class="property-label">Time Gap:</span>
+                <span class="property-value">1.0 second</span>
+            </div>
+            <p style="margin-left: 10px; color: #555;">The desired time headway to maintain behind the leading vehicle. At 120 km/h (33.3 m/s), this translates to approximately 33 meters following distance.</p>
+            
+            <div class="controller-property">
+                <span class="property-label">Mode:</span>
+                <span class="property-value">override</span>
+            </div>
+            <p style="margin-left: 10px; color: #555;">The controller will override driver inputs to maintain ACC functionality.</p>
+            
+            <div class="controller-property">
+                <span class="property-label">Set Speed:</span>
+                <span class="property-value">33.33 m/s (120 km/h)</span>
+            </div>
+            <p style="margin-left: 10px; color: #555;">The target cruise speed when no leading vehicle is detected.</p>
+        </div>
+
+        <div class="info-box">
+            <strong>ℹ️ ACC Formula:</strong> The time gap determines following distance as: <code>Distance = Speed × TimeGap</code>. 
+            The ACC system will automatically adjust speed to maintain this distance from the leading vehicle while not exceeding the set speed.
+        </div>
+
+        <h2>🛣️ Initial Setup Visualization</h2>
+        <div class="road-visualization">
+            <h3>Starting Positions (t=0s)</h3>
+            <div class="road">
+                <div class="lane lane-1"></div>
+                <div class="lane lane-2"></div>
+                <div class="vehicle ego-vehicle" style="left: 4%;">
+                    EGO<br>120 km/h
+                </div>
+                <div class="vehicle target-vehicle" style="left: 20%;">
+                    TARGET<br>30 km/h
+                </div>
+            </div>
+            <p style="text-align: center; color: #7f8c8d; margin-top: 15px;">
+                <strong>Lane -1 (Lower):</strong> Both vehicles start in the same lane<br>
+                <strong>Initial Gap:</strong> 80 meters (100m - 20m)<br>
+                <strong>Relative Speed:</strong> Ego is 90 km/h faster than target
+            </p>
+        </div>
+
+        <h2>📊 Test Sequence Timeline</h2>
+        <div class="timeline">
+            <div class="timeline-event event-ego">
+                <span class="timeline-time">t = 0s</span>
+                <h3>🏁 Initial State</h3>
+                <div class="event-description">
+                    <strong>Ego:</strong> Spawns at s=20m, Lane -1, traveling at 120 km/h with ACC activated<br>
+                    <strong>Target:</strong> Spawns at s=100m, Lane -1, traveling at 30 km/h<br>
+                    <strong>Gap:</strong> 80 meters
+                </div>
+            </div>
+
+            <div class="timeline-event event-ego">
+                <span class="timeline-time">t = 2s</span>
+                <h3>🎚️ Ego Speed Event 1</h3>
+                <div class="event-description">
+                    Ego vehicle speed is set to <strong>1 m/s (3.6 km/h)</strong> using step dynamics.<br>
+                    <em>Note: This appears to be a test of the ACC controller's response to external speed commands.</em>
+                </div>
+            </div>
+
+            <div class="timeline-event event-target">
+                <span class="timeline-time">t = 5s</span>
+                <h3>↗️ Lane Change 1 (Cut-Out)</h3>
+                <div class="event-description">
+                    Target vehicle changes to the adjacent lane (Lane -2, to the left of ego).<br>
+                    <strong>Duration:</strong> 1.5 seconds (sinusoidal dynamics)<br>
+                    <strong>Effect:</strong> Target vehicle is no longer directly in front of ego vehicle<br>
+                    <strong>Expected ACC Behavior:</strong> Ego should accelerate back toward set speed (120 km/h) since no vehicle is ahead
+                </div>
+            </div>
+
+            <div class="timeline-event event-target">
+                <span class="timeline-time">t = 7s</span>
+                <h3>↘️ Lane Change 2 (Cut-In)</h3>
+                <div class="event-description">
+                    Target vehicle cuts back into ego's lane (returns to Lane -1).<br>
+                    <strong>Duration:</strong> 1.4 seconds (sinusoidal dynamics)<br>
+                    <strong>Target Lane:</strong> Same as ego (relative lane offset = 0)<br>
+                    <strong>Expected ACC Behavior:</strong> Ego must detect the cut-in and begin braking to maintain safe following distance
+                </div>
+            </div>
+
+            <div class="timeline-event event-ego">
+                <span class="timeline-time">t = 10s</span>
+                <h3>🎚️ Ego Speed Event 2</h3>
+                <div class="event-description">
+                    Ego vehicle speed is set to <strong>8.33 m/s (30 km/h)</strong> - 25% of original set speed.<br>
+                    <strong>Dynamics:</strong> Step change (instantaneous)<br>
+                    <em>This tests the ACC controller's ability to handle reduced set speeds.</em>
+                </div>
+            </div>
+
+            <div class="timeline-event event-target">
+                <span class="timeline-time">t = 11s</span>
+                <h3>🛑 Target Brakes (Event 1)</h3>
+                <div class="event-description">
+                    Target vehicle begins heavy braking.<br>
+                    <strong>Deceleration Rate:</strong> -4 m/s² (linear)<br>
+                    <strong>Target Speed:</strong> 0 m/s (full stop)<br>
+                    <strong>Expected ACC Behavior:</strong> Ego must detect the braking and apply sufficient deceleration to avoid collision while maintaining time gap
+                </div>
+            </div>
+
+            <div class="timeline-event event-target">
+                <span class="timeline-time">t = 17s</span>
+                <h3>⚡ Target Accelerates</h3>
+                <div class="event-description">
+                    Target vehicle accelerates from current speed.<br>
+                    <strong>Acceleration Rate:</strong> 10 m/s² (linear)<br>
+                    <strong>Target Speed:</strong> 50 m/s (180 km/h)<br>
+                    <strong>Expected ACC Behavior:</strong> Ego should accelerate to maintain following distance, limited by its set speed
+                </div>
+            </div>
+
+            <div class="timeline-event event-target">
+                <span class="timeline-time">t = 20s</span>
+                <h3>🛑 Target Brakes (Event 2)</h3>
+                <div class="event-description">
+                    Target vehicle brakes again, more aggressively.<br>
+                    <strong>Deceleration Rate:</strong> -8 m/s² (linear)<br>
+                    <strong>Target Speed:</strong> 5 m/s (18 km/h)<br>
+                    <strong>Expected ACC Behavior:</strong> Ego must respond to the second braking event, demonstrating consistent behavior
+                </div>
+            </div>
+
+            <div class="timeline-event" style="border-color: #27ae60;">
+                <span class="timeline-time" style="background: #27ae60;">t = 32s</span>
+                <h3>🏁 Test Ends</h3>
+                <div class="event-description">
+                    Simulation stops 12 seconds after the TargetBrake2Event completes its end transition.<br>
+                    <strong>Total Duration:</strong> Approximately 32 seconds
+                </div>
+            </div>
+        </div>
+
+        <h2>🧪 Test Phases Analysis</h2>
+        <div class="phase-diagram">
+            <div class="phase" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h4>Phase 1: Approach</h4>
+                <div class="phase-time">0-5s</div>
+                <p>Ego approaches slower target vehicle. ACC must detect and begin deceleration.</p>
+            </div>
+            
+            <div class="phase" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h4>Phase 2: Lane Changes</h4>
+                <div class="phase-time">5-9s</div>
+                <p>Target cuts out then cuts back in. ACC must handle loss and reacquisition of target.</p>
+            </div>
+            
+            <div class="phase" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h4>Phase 3: Braking</h4>
+                <div class="phase-time">11-17s</div>
+                <p>Target brakes hard. ACC must respond with appropriate deceleration.</p>
+            </div>
+            
+            <div class="phase" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <h4>Phase 4: Acceleration</h4>
+                <div class="phase-time">17-20s</div>
+                <p>Target accelerates. ACC must follow while respecting set speed.</p>
+            </div>
+            
+            <div class="phase" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                <h4>Phase 5: Re-braking</h4>
+                <div class="phase-time">20-32s</div>
+                <p>Target brakes again. Tests repeated response consistency.</p>
+            </div>
+        </div>
+
+        <h2>📈 Data Points for ACC Application Integration</h2>
+        <div class="info-box">
+            <h3>Key Data You Can Extract from esmini for Your ACC Application:</h3>
+        </div>
+
+        <h3>1. Vehicle State Data</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Data Type</th>
+                    <th>Description</th>
+                    <th>Usage in ACC</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Position (x, y, z)</strong></td>
+                    <td>World coordinates of both vehicles</td>
+                    <td>Calculate relative distance and position</td>
+                </tr>
+                <tr>
+                    <td><strong>Speed (m/s)</strong></td>
+                    <td>Current velocity of each vehicle</td>
+                    <td>Determine relative velocity, required deceleration</td>
+                </tr>
+                <tr>
+                    <td><strong>Acceleration (m/s²)</strong></td>
+                    <td>Rate of speed change</td>
+                    <td>Predict future states, detect sudden braking</td>
+                </tr>
+                <tr>
+                    <td><strong>Heading (rad)</strong></td>
+                    <td>Vehicle orientation</td>
+                    <td>Lane detection, cut-in/out recognition</td>
+                </tr>
+                <tr>
+                    <td><strong>Lane Position</strong></td>
+                    <td>Road ID, Lane ID, s-coordinate</td>
+                    <td>Determine if vehicle is in same lane</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>2. Scenario Events Data</h3>
+        <ul style="margin-left: 30px;">
+            <li><strong>Timestamp:</strong> Simulation time for each data point</li>
+            <li><strong>Event Triggers:</strong> When lane changes, braking, acceleration events occur</li>
+            <li><strong>Action States:</strong> Start/end of each maneuver</li>
+        </ul>
+
+        <h3>3. ACC Controller Data (Available if instrumented)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Target Vehicle ID</strong></td>
+                    <td>Which vehicle the ACC is currently tracking</td>
+                </tr>
+                <tr>
+                    <td><strong>Following Distance</strong></td>
+                    <td>Current gap to leading vehicle</td>
+                </tr>
+                <tr>
+                    <td><strong>Time Gap</strong></td>
+                    <td>Current time headway (should be ~1.0s)</td>
+                </tr>
+                <tr>
+                    <td><strong>Commanded Acceleration</strong></td>
+                    <td>ACC controller output</td>
+                </tr>
+                <tr>
+                    <td><strong>Control Mode</strong></td>
+                    <td>Active/inactive, speed control/gap control</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>4. How to Access esmini Data</h3>
+        <div class="warning-box">
+            <strong>⚙️ esmini provides several interfaces for data access:</strong>
+            <ol style="margin-left: 30px; margin-top: 10px;">
+                <li><strong>DAT Files:</strong> esmini can generate .dat files with position/state data</li>
+                <li><strong>OSI (Open Simulation Interface):</strong> Real-time sensor data output</li>
+                <li><strong>CSV Export:</strong> Convert scenario data to CSV for analysis</li>
+                <li><strong>API Integration:</strong> Link your ACC application directly via esminiLib API</li>
+                <li><strong>UDP/TCP Streaming:</strong> Real-time data streaming to external applications</li>
+            </ol>
+        </div>
+
+        <h3>5. Recommended Data Pipeline</h3>
+        <div style="background: #e8f4f8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <pre style="background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 4px; overflow-x: auto;">
+┌─────────────┐
+│   esmini    │  Run scenario: acc-test.xosc
+│  Simulator  │
+└──────┬──────┘
+       │
+       ├─────→ DAT File (vehicle positions, speeds)
+       │
+       ├─────→ OSI Output (sensor data, object lists)
+       │
+       └─────→ Real-time API (esminiLib)
+                    │
+                    ↓
+            ┌───────────────┐
+            │   Your ACC    │
+            │  Application  │
+            └───────────────┘
+                    │
+                    ↓
+            Process data for:
+            • Distance calculation
+            • TTC (Time To Collision)
+            • Required deceleration
+            • Control decisions
+            </pre>
+        </div>
+
+        <h2>🔍 Critical Test Scenarios Explained</h2>
+
+        <h3>Scenario 1: Cut-In Detection (t = 7s)</h3>
+        <div style="background: #fff3cd; padding: 20px; border-radius: 6px; margin: 15px 0;">
+            <p><strong>Challenge:</strong> The target vehicle moves from an adjacent lane directly into the ego vehicle's path.</p>
+            <p><strong>ACC Requirements:</strong></p>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>Detect new vehicle in lane within sensor range</li>
+                <li>Calculate current gap and time gap</li>
+                <li>If gap &lt; safe distance: apply braking</li>
+                <li>Smoothly transition to following mode</li>
+            </ul>
+            <p style="margin-top: 10px;"><strong>Key Metric:</strong> Time from cut-in completion to brake application</p>
+        </div>
+
+        <h3>Scenario 2: Emergency Braking Response (t = 11s)</h3>
+        <div style="background: #f8d7da; padding: 20px; border-radius: 6px; margin: 15px 0;">
+            <p><strong>Challenge:</strong> Target vehicle brakes at -4 m/s² (approximately 40% of maximum deceleration).</p>
+            <p><strong>ACC Requirements:</strong></p>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>Detect rapid decrease in relative distance</li>
+                <li>Calculate required deceleration</li>
+                <li>Apply braking proportional to threat level</li>
+                <li>Maintain time gap of 1.0s</li>
+            </ul>
+            <p style="margin-top: 10px;"><strong>Key Metric:</strong> Minimum gap achieved, maximum deceleration applied</p>
+        </div>
+
+        <h3>Scenario 3: Speed Variation Handling (Multiple Events)</h3>
+        <div style="background: #d1ecf1; padding: 20px; border-radius: 6px; margin: 15px 0;">
+            <p><strong>Challenge:</strong> Both vehicles experience multiple speed changes throughout the scenario.</p>
+            <p><strong>ACC Requirements:</strong></p>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>Adapt to changes in set speed (t=2s, t=10s)</li>
+                <li>Track target vehicle through acceleration phases</li>
+                <li>Handle repeated braking events consistently</li>
+                <li>Never exceed set speed</li>
+            </ul>
+            <p style="margin-top: 10px;"><strong>Key Metric:</strong> Steady-state following distance, speed oscillations</p>
+        </div>
+
+        <h2>✅ Success Criteria</h2>
+        <div style="background: #d4edda; border: 2px solid #28a745; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: #155724; margin-top: 0;">For a successful ACC implementation, verify:</h3>
+            <ol style="margin-left: 30px; color: #155724;">
+                <li><strong>No Collision:</strong> Ego vehicle never collides with target vehicle</li>
+                <li><strong>Time Gap Maintenance:</strong> Following distance ≈ speed × 1.0s (±20% tolerance)</li>
+                <li><strong>Smooth Control:</strong> No excessive acceleration/deceleration oscillations</li>
+                <li><strong>Cut-in Response:</strong> Reacts within 0.5s of target entering lane</li>
+                <li><strong>Speed Compliance:</strong> Never exceeds set speed</li>
+                <li><strong>Comfort:</strong> Deceleration &lt; 5 m/s² under normal conditions</li>
+                <li><strong>Safety Margin:</strong> Minimum gap &gt; 2 meters at all times</li>
+            </ol>
+        </div>
+
+        <h2>🔧 Next Steps for Integration</h2>
+        <div class="info-box">
+            <h3>To integrate esmini data with your ACC application:</h3>
+            <ol style="margin-left: 30px; margin-top: 10px;">
+                <li><strong>Configure esmini output:</strong>
+                    <ul style="margin-left: 30px;">
+                        <li>Enable <code>--osi_file</code> for OSI output</li>
+                        <li>Enable <code>--dat_file</code> for position data</li>
+                        <li>Use <code>--csv_logger</code> for CSV format</li>
+                    </ul>
+                </li>
+                <li><strong>Parse the output:</strong> Read DAT/OSI/CSV files in your application</li>
+                <li><strong>Extract key parameters:</strong>
+                    <ul style="margin-left: 30px;">
+                        <li>Relative distance: <code>sqrt((x₂-x₁)² + (y₂-y₁)²)</code></li>
+                        <li>Relative velocity: <code>v_target - v_ego</code></li>
+                        <li>Time to collision: <code>distance / relative_velocity</code></li>
+                    </ul>
+                </li>
+                <li><strong>Implement ACC logic:</strong> Use the data to drive your control algorithm</li>
+                <li><strong>Validate:</strong> Compare your ACC outputs against esmini's built-in ACC controller</li>
+            </ol>
+        </div>
+
+        <h2>📚 File Structure Reference</h2>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.9em;">
+            acc-test.xosc                    ← Main scenario file<br>
+            ├─ Parameters                    ← Configurable test parameters<br>
+            ├─ CatalogLocations              ← References to vehicle and controller catalogs<br>
+            ├─ RoadNetwork                   ← Road geometry (straight_500m.xodr)<br>
+            ├─ Entities                      ← Vehicle definitions<br>
+            │  ├─ Ego (car_white)            ← ACC-equipped vehicle<br>
+            │  └─ Target (car_red)           ← Leading vehicle<br>
+            └─ Storyboard                    ← Test sequence<br>
+               ├─ Init                       ← Initial positions and speeds<br>
+               ├─ Story: CutInAndBrakeStory  ← Main test maneuvers<br>
+               │  └─ Act: CutInAndBrakeAct<br>
+               │     ├─ ManeuverGroup: CutInAndBrakeSequence (Target)<br>
+               │     │  └─ Maneuver: LaneChangeManeuvers<br>
+               │     │     ├─ Event: LaneChange1Event (t=5s)<br>
+               │     │     ├─ Event: LaneChange2Event (t=7s)<br>
+               │     │     ├─ Event: TargetBrakeEvent (t=11s)<br>
+               │     │     ├─ Event: TargetAccelerateEvent (t=17s)<br>
+               │     │     └─ Event: TargetBrake2Event (t=20s)<br>
+               │     └─ ManeuverGroup: EgoSpeedChange (Ego)<br>
+               │        └─ Maneuver: EgoSpeedManeuver<br>
+               │           ├─ Event: EgoSpeedEvent (t=2s)<br>
+               │           └─ Event: EgoSpeedEvent (t=10s)<br>
+               └─ StopTrigger                ← Test end condition (t≈32s)
+        </div>
+
+        <h2>🎓 Summary</h2>
+        <p>This test case provides comprehensive validation of ACC functionality through:</p>
+        <ul style="margin-left: 30px; margin-top: 10px;">
+            <li>✓ Multiple speed differentials (90 km/h initial relative speed)</li>
+            <li>✓ Lane change scenarios (cut-out and cut-in)</li>
+            <li>✓ Emergency braking situations (up to -8 m/s²)</li>
+            <li>✓ Acceleration following scenarios</li>
+            <li>✓ Repeated event handling (two brake events)</li>
+            <li>✓ Set speed variations</li>
+        </ul>
+
+        <div style="background: #e8f4f8; border-left: 5px solid #3498db; padding: 20px; margin: 30px 0; border-radius: 4px;">
+            <strong>💡 Pro Tip:</strong> When developing your ACC application, start by replaying this scenario and validating that your controller produces similar behavior to esmini's built-in ACC controller. Then, modify the parameters to test edge cases and tune your controller gains for optimal performance.
+        </div>
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #dee2e6;">
+        
+        <p style="text-align: center; color: #7f8c8d; margin-top: 30px;">
+            <strong>Document Generated:</strong> February 16, 2026<br>
+            <strong>Test Case Version:</strong> OpenSCENARIO 1.1<br>
+            <strong>esmini Documentation:</strong> <a href="https://esmini.github.io/" target="_blank">esmini.github.io</a>
+        </p>
+    </div>
+</body>
+</html>
