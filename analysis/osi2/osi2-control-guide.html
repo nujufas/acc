@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSI2 - Bidirectional Vehicle Control with ACC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 50px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 50px;
+        }
+        
+        h2 {
+            color: #1e3c72;
+            margin: 40px 0 25px 0;
+            padding-bottom: 12px;
+            border-bottom: 4px solid #667eea;
+            font-size: 2em;
+        }
+        
+        h3 {
+            color: #2a5298;
+            margin: 30px 0 18px 0;
+            font-size: 1.5em;
+        }
+        
+        h4 {
+            color: #555;
+            margin: 20px 0 12px 0;
+            font-size: 1.3em;
+        }
+        
+        p {
+            margin-bottom: 18px;
+            text-align: justify;
+            font-size: 1.05em;
+        }
+        
+        .hero-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 12px;
+            font-size: 1.1em;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196F3;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .code-block .comment { color: #75715e; }
+        .code-block .keyword { color: #66d9ef; }
+        .code-block .string { color: #e6db74; }
+        .code-block .function { color: #a6e22e; }
+        .code-block .number { color: #ae81ff; }
+        
+        .architecture-diagram {
+            background: #f8f9fa;
+            border: 3px solid #dee2e6;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 40px 0;
+            text-align: center;
+        }
+        
+        .diagram-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .diagram-box {
+            padding: 25px 35px;
+            margin: 15px;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            background: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 200px;
+        }
+        
+        .diagram-box.main {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #1e3c72;
+        }
+        
+        .diagram-box.data {
+            background: #e3f2fd;
+            border-color: #2196F3;
+        }
+        
+        .diagram-box.control {
+            background: #fff3e0;
+            border-color: #ff9800;
+        }
+        
+        .arrow {
+            font-size: 2.5em;
+            color: #667eea;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        
+        .arrow.up { transform: rotate(-90deg); }
+        .arrow.down { transform: rotate(90deg); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 35px 0;
+        }
+        
+        .component-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .component-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .component-card h4 {
+            color: #667eea;
+            margin-bottom: 18px;
+            font-size: 1.4em;
+        }
+        
+        .flow-section {
+            background: #f8f9fa;
+            padding: 35px;
+            margin: 35px 0;
+            border-radius: 12px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .flow-step {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+            padding-left: 70px;
+        }
+        
+        .flow-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+        
+        ul, ol {
+            margin: 18px 0 18px 35px;
+        }
+        
+        li {
+            margin: 12px 0;
+            font-size: 1.05em;
+        }
+        
+        footer {
+            background: #1e3c72;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px;
+        }
+        
+        .badge.perception { background: #2196F3; color: white; }
+        .badge.control { background: #ff9800; color: white; }
+        .badge.acc { background: #4caf50; color: white; }
+        
+        /* SVG Flow Diagram Styles */
+        .svg-diagram {
+            width: 100%;
+            max-width: 1200px;
+            margin: 40px auto;
+            display: block;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        
+        .svg-diagram text {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .diagram-title {
+            text-align: center;
+            font-size: 1.8em;
+            color: #1e3c72;
+            margin: 30px 0 20px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 OSI2: Bidirectional Vehicle Control</h1>
+            <p>External Adaptive Cruise Control with Real-time Feedback</p>
+            <div style="margin-top: 20px;">
+                <span class="badge perception">OSI Perception</span>
+                <span class="badge control">UDP Control</span>
+                <span class="badge acc">ACC Algorithm</span>
+            </div>
+        </header>
+        
+        <div class="content">
+            <div class="hero-box">
+                <h3 style="color: white; margin-top: 0;">🎯 Key Innovation</h3>
+                <p style="margin-bottom: 0;">This implementation demonstrates <strong>closed-loop vehicle control</strong> where an external Python program receives real-time sensor data via OSI and sends throttle/brake commands back to esmini via UDP. This enables testing of ADAS algorithms (like ACC) in a realistic simulation environment.</p>
+            </div>
+
+            <section id="overview">
+                <h2>System Overview</h2>
+                
+                <p>OSI2 builds upon the OSI communication foundation by adding <strong>bidirectional control</strong>. While analysis/osi only receives data, OSI2 both receives perception data and sends control commands, creating a complete perception-decision-action loop.</p>
+                
+                <h3 class="diagram-title">🔄 Complete System Flow Diagram</h3>
+                
+                <svg class="svg-diagram" viewBox="0 0 1000 1400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Title -->
+                    <text x="500" y="30" text-anchor="middle" font-size="24" font-weight="bold" fill="#1e3c72">OSI2 ACC System - Data Flow</text>
+                    
+                    <!-- esmini Simulator Box -->
+                    <rect x="300" y="70" width="400" height="100" rx="10" fill="#667eea" stroke="#1e3c72" stroke-width="3"/>
+                    <text x="500" y="110" text-anchor="middle" font-size="20" font-weight="bold" fill="white">esmini Simulator</text>
+                    <text x="500" y="135" text-anchor="middle" font-size="14" fill="white">Physics Engine + Scene Rendering</text>
+                    <text x="500" y="155" text-anchor="middle" font-size="12" fill="white">OpenSCENARIO Player</text>
+                    
+                    <!-- Two Vehicles Box -->
+                    <rect x="150" y="220" width="700" height="90" rx="8" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
+                    <text x="500" y="245" text-anchor="middle" font-size="16" font-weight="bold" fill="#9c27b0">Scenario Entities</text>
+                    
+                    <rect x="200" y="260" width="250" height="40" rx="5" fill="#e1f5fe" stroke="#0277bd" stroke-width="2"/>
+                    <text x="325" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#0277bd">Ego Vehicle (car_white)</text>
+                    
+                    <rect x="550" y="260" width="250" height="40" rx="5" fill="#ffebee" stroke="#c62828" stroke-width="2"/>
+                    <text x="675" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#c62828">Target Vehicle (car_red)</text>
+                    
+                    <!-- Arrow down from esmini to OSI -->
+                    <line x1="500" y1="170" x2="500" y2="220" stroke="#333" stroke-width="3" marker-end="url(#arrowhead)"/>
+                    
+                    <!-- OSI Generation Block -->
+                    <rect x="50" y="360" width="350" height="120" rx="8" fill="#e3f2fd" stroke="#2196F3" stroke-width="3"/>
+                    <text x="225" y="390" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565c0">OSI GroundTruth Generation</text>
+                    <text x="225" y="415" text-anchor="middle" font-size="13" fill="#1976d2">for each timestep (0.05s):</text>
+                    <text x="70" y="438" font-size="12" fill="#333">• Serialize world state to protobuf</text>
+                    <text x="70" y="456" font-size="12" fill="#333">• Include all vehicles, lanes, objects</text>
+                    <text x="70" y="474" font-size="12" fill="#333">• Send via UDP to port 48198</text>
+                    
+                    <!-- UDPDriver Block -->
+                    <rect x="600" y="360" width="350" height="120" rx="8" fill="#fff3cd" stroke="#ff9800" stroke-width="3"/>
+                    <text x="775" y="390" text-anchor="middle" font-size="18" font-weight="bold" fill="#e65100">UDPDriver Controller</text>
+                    <text x="775" y="415" text-anchor="middle" font-size="13" fill="#f57c00">Listens on port 53995</text>
+                    <text x="620" y="438" font-size="12" fill="#333">• Receive throttle/brake commands</text>
+                    <text x="620" y="456" font-size="12" fill="#333">• Apply to ego vehicle physics</text>
+                    <text x="620" y="474" font-size="12" fill="#333">• Update vehicle state</text>
+                    
+                    <!-- Arrow from OSI to Python -->
+                    <line x1="225" y1="480" x2="225" y2="550" stroke="#2196F3" stroke-width="4" marker-end="url(#arrowhead-blue)"/>
+                    <text x="245" y="515" font-size="13" font-weight="bold" fill="#1565c0">UDP 48198</text>
+                    
+                    <!-- Arrow from UDPDriver back to esmini -->
+                    <line x1="775" y1="360" x2="775" y2="320" stroke="#ff9800" stroke-width="3" stroke-dasharray="5,5"/>
+                    <line x1="775" y1="320" x2="600" y2="240" stroke="#ff9800" stroke-width="3" stroke-dasharray="5,5"/>
+                    <line x1="600" y1="240" x2="600" y2="170" stroke="#ff9800" stroke-width="3" stroke-dasharray="5,5" marker-end="url(#arrowhead-orange)"/>
+                    
+                    <!-- Python Controller Block -->
+                    <rect x="100" y="560" width="800" height="180" rx="10" fill="#f1f8e9" stroke="#689f38" stroke-width="4"/>
+                    <text x="500" y="595" text-anchor="middle" font-size="22" font-weight="bold" fill="#33691e">Python ACC Controller (vehicle_controller.py)</text>
+                    
+                    <!-- Three sub-components -->
+                    <rect x="130" y="620" width="220" height="100" rx="6" fill="#e8eaf6" stroke="#3f51b5" stroke-width="2"/>
+                    <text x="240" y="645" text-anchor="middle" font-size="14" font-weight="bold" fill="#283593">OSIReceiver</text>
+                    <text x="145" y="665" font-size="11" fill="#333">• Receive UDP packets</text>
+                    <text x="145" y="682" font-size="11" fill="#333">• Parse protobuf</text>
+                    <text x="145" y="699" font-size="11" fill="#333">• Extract vehicle data</text>
+                    
+                    <rect x="390" y="620" width="220" height="100" rx="6" fill="#e8f5e9" stroke="#4caf50" stroke-width="2"/>
+                    <text x="500" y="645" text-anchor="middle" font-size="14" font-weight="bold" fill="#1b5e20">SimpleACC</text>
+                    <text x="405" y="665" font-size="11" fill="#333">• Find lead vehicle</text>
+                    <text x="405" y="682" font-size="11" fill="#333">• Calculate safe distance</text>
+                    <text x="405" y="699" font-size="11" fill="#333">• Compute throttle/brake</text>
+                    
+                    <rect x="650" y="620" width="220" height="100" rx="6" fill="#fce4ec" stroke="#e91e63" stroke-width="2"/>
+                    <text x="760" y="645" text-anchor="middle" font-size="14" font-weight="bold" fill="#880e4f">VehicleController</text>
+                    <text x="665" y="665" font-size="11" fill="#333">• Pack control message</text>
+                    <text x="665" y="682" font-size="11" fill="#333">• Send via UDP</text>
+                    <text x="665" y="699" font-size="11" fill="#333">• Port 53995 + id</text>
+                    
+                    <!-- Arrows showing data flow through Python components -->
+                    <line x1="350" y1="670" x2="390" y2="670" stroke="#333" stroke-width="2" marker-end="url(#arrowhead-small)"/>
+                    <line x1="610" y1="670" x2="650" y2="670" stroke="#333" stroke-width="2" marker-end="url(#arrowhead-small)"/>
+                    
+                    <!-- Arrow from Python back to UDPDriver -->
+                    <line x1="760" y1="740" x2="760" y2="800" stroke="#e91e63" stroke-width="4"/>
+                    <line x1="760" y1="800" x2="775" y2="800" stroke="#e91e63" stroke-width="4"/>
+                    <line x1="775" y1="800" x2="775" y2="480" stroke="#e91e63" stroke-width="4" marker-end="url(#arrowhead-pink)"/>
+                    <text x="790" y="640" font-size="13" font-weight="bold" fill="#c2185b">UDP 53995</text>
+                    
+                    <!-- Control Loop Label -->
+                    <rect x="300" y="820" width="400" height="60" rx="8" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+                    <text x="500" y="845" text-anchor="middle" font-size="16" font-weight="bold" fill="#f57f17">🔁 Closed-Loop Control (20 Hz)</text>
+                    <text x="500" y="865" text-anchor="middle" font-size="13" fill="#ef6c00">Perception → Decision → Action → Repeat</text>
+                    
+                    <!-- OSI Message Details -->
+                    <rect x="50" y="920" width="400" height="200" rx="8" fill="#e1f5fe" stroke="#0277bd" stroke-width="2"/>
+                    <text x="250" y="950" text-anchor="middle" font-size="16" font-weight="bold" fill="#01579b">📨 OSI GroundTruth Message</text>
+                    <text x="70" y="975" font-size="12" fill="#333">osi3/osi_groundtruth_pb2.py</text>
+                    <text x="70" y="1000" font-size="12" font-weight="bold" fill="#0277bd">• timestamp:</text>
+                    <text x="90" y="1018" font-size="11" fill="#333">Simulation time (seconds)</text>
+                    <text x="70" y="1040" font-size="12" font-weight="bold" fill="#0277bd">• moving_object[]:</text>
+                    <text x="90" y="1058" font-size="11" fill="#333">id, position (x,y,z), velocity, type</text>
+                    <text x="70" y="1080" font-size="12" font-weight="bold" fill="#0277bd">• stationary_object[]:</text>
+                    <text x="90" y="1098" font-size="11" fill="#333">Buildings, barriers, signs</text>
+                    
+                    <!-- Control Message Details -->
+                    <rect x="550" y="920" width="400" height="200" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="2"/>
+                    <text x="750" y="950" text-anchor="middle" font-size="16" font-weight="bold" fill="#b71c1c">🎮 UDPDriver Control Message</text>
+                    <text x="570" y="975" font-size="12" fill="#333">struct.pack('iiiiddddB', ...)</text>
+                    <text x="570" y="1000" font-size="12" font-weight="bold" fill="#c62828">• version:</text>
+                    <text x="590" y="1018" font-size="11" fill="#333">Protocol version (2)</text>
+                    <text x="570" y="1040" font-size="12" font-weight="bold" fill="#c62828">• throttle:</text>
+                    <text x="590" y="1058" font-size="11" fill="#333">0.0 - 1.0 (accelerate)</text>
+                    <text x="570" y="1080" font-size="12" font-weight="bold" fill="#c62828">• brake:</text>
+                    <text x="590" y="1098" font-size="11" fill="#333">0.0 - 1.0 (decelerate)</text>
+                    
+                    <!-- Timing Info -->
+                    <rect x="200" y="1180" width="600" height="80" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+                    <text x="500" y="1210" text-anchor="middle" font-size="16" font-weight="bold" fill="#4a148c">⏱️ Timing & Synchronization</text>
+                    <text x="220" y="1235" font-size="13" fill="#333">• Simulation timestep: 0.05s (20 Hz)</text>
+                    <text x="220" y="1253" font-size="13" fill="#333">• Controller must process faster than 50ms per cycle</text>
+                    
+                    <!-- ACC Algorithm Box -->
+                    <rect x="100" y="1300" width="800" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/>
+                    <text x="500" y="1330" text-anchor="middle" font-size="16" font-weight="bold" fill="#1b5e20">ACC Algorithm Logic</text>
+                    <text x="120" y="1355" font-size="13" fill="#333">IF no lead vehicle → cruise at target speed (20 m/s)</text>
+                    <text x="120" y="1372" font-size="13" fill="#333">ELSE → maintain safe distance = velocity × 2.0s + 10m minimum</text>
+                    
+                    <!-- Arrow Markers -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#333"/>
+                        </marker>
+                        <marker id="arrowhead-blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#2196F3"/>
+                        </marker>
+                        <marker id="arrowhead-orange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#ff9800"/>
+                        </marker>
+                        <marker id="arrowhead-pink" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#e91e63"/>
+                        </marker>
+                        <marker id="arrowhead-small" markerWidth="8" markerHeight="8" refX="7" refY="2.5" orient="auto">
+                            <polygon points="0 0, 8 2.5, 0 5" fill="#333"/>
+                        </marker>
+                    </defs>
+                </svg>
+                
+                <div class="architecture-diagram">
+                    <h3 style="margin-top: 0;">Simplified Communication Architecture</h3>
+                    
+                    <div class="diagram-row">
+                        <div class="diagram-box main">
+                            esmini Simulator<br>
+                            <small>Physics Engine</small>
+                        </div>
+                    </div>
+                    
+                    <div class="diagram-row">
+                        <div class="arrow up">→</div>
+                        <div style="text-align: center; margin: 0 20px;">
+                            <div class="arrow down">→</div>
+                        </div>
+                    </div>
+                    
+                    <div class="diagram-row">
+                        <div class="diagram-box data" style="margin-right: 100px;">
+                            OSI GroundTruth<br>
+                            <small>UDP Port 48198</small><br>
+                            <small style="font-size: 0.8em;">Position, Velocity, Objects</small>
+                        </div>
+                        
+                        <div class="diagram-box control">
+                            UDPDriver Commands<br>
+                            <small>UDP Port 53995</small><br>
+                            <small style="font-size: 0.8em;">Throttle, Brake, Steering</small>
+                        </div>
+                    </div>
+                    
+                    <div class="diagram-row">
+                        <div class="arrow down">↓</div>
+                        <div style="width: 100px;"></div>
+                        <div class="arrow up">↑</div>
+                    </div>
+                    
+                    <div class="diagram-row">
+                        <div class="diagram-box" style="background: #f3e5f5; border-color: #9c27b0; width: 80%;">
+                            <strong>Python ACC Controller</strong><br>
+                            <small>vehicle_controller.py</small><br>
+                            <div style="margin-top: 10px; font-size: 0.9em; font-weight: normal;">
+                                Perception → Decision → Action
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h4>🔄 Communication Flow:</h4>
+                    <ol>
+                        <li><strong>Perception (IN):</strong> esmini sends OSI GroundTruth messages with vehicle states</li>
+                        <li><strong>Processing:</strong> Python ACC algorithm computes safe following distance and desired speed</li>
+                        <li><strong>Decision:</strong> Controller calculates required throttle/brake values</li>
+                        <li><strong>Action (OUT):</strong> Control commands sent to esmini's UDPDriver controller</li>
+                        <li><strong>Execution:</strong> esmini applies control inputs to ego vehicle physics</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="components">
+                <h2>Component Architecture</h2>
+                
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>🐍 vehicle_controller.py</h4>
+                        <p><strong>Main controller implementing ACC logic</strong></p>
+                        <p>Contains three key classes:</p>
+                        <ul>
+                            <li><code>OSIReceiver</code> - Receives OSI messages</li>
+                            <li><code>VehicleController</code> - Sends control commands</li>
+                            <li><code>SimpleACC</code> - ACC algorithm implementation</li>
+                        </ul>
+                        <p><strong>Lines of code:</strong> ~300</p>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📄 acc_scenario.xosc</h4>
+                        <p><strong>OpenSCENARIO definition for ACC testing</strong></p>
+                        <p>Defines:</p>
+                        <ul>
+                            <li><strong>Ego vehicle:</strong> UDP-controlled (car_white)</li>
+                            <li><strong>Target vehicle:</strong> Constant 54 km/h (car_red)</li>
+                            <li><strong>Initial gap:</strong> 60 meters</li>
+                            <li><strong>Duration:</strong> 60 seconds</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🔧 UDPDriver Controller</h4>
+                        <p><strong>esmini's external control interface</strong></p>
+                        <p>Accepts UDP messages with:</p>
+                        <ul>
+                            <li>Throttle (0.0-1.0)</li>
+                            <li>Brake (0.0-1.0)</li>
+                            <li>Steering (-1.0-1.0)</li>
+                            <li>Clutch, Handbrake</li>
+                        </ul>
+                        <p><strong>Port:</strong> 53995 + vehicle_id</p>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📊 OSI GroundTruth</h4>
+                        <p><strong>Perfect perception data</strong></p>
+                        <p>Provides:</p>
+                        <ul>
+                            <li>Exact position/velocity of all vehicles</li>
+                            <li>Orientation and acceleration</li>
+                            <li>Lane information</li>
+                            <li>Timestamp synchronization</li>
+                        </ul>
+                        <p><strong>Update rate:</strong> 20 Hz (0.05s timestep)</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="acc-algorithm">
+                <h2>Adaptive Cruise Control Algorithm</h2>
+                
+                <h3>Control Strategy</h3>
+                
+                <p>The SimpleACC class implements a basic but functional ACC algorithm with two operating modes:</p>
+                
+                <div class="flow-section">
+                    <h4>Mode 1: Cruise Control (No Lead Vehicle)</h4>
+                    <div class="flow-step" data-step="1">
+                        <h4>Speed Regulation</h4>
+                        <p>Maintains target speed of 20 m/s (72 km/h) using proportional control:</p>
+                        <div class="code-block">
+<span class="keyword">if</span> ego_speed < target_speed:
+    throttle = min(<span class="number">0.5</span>, (target_speed - ego_speed) / <span class="number">5.0</span>)
+<span class="keyword">elif</span> ego_speed > target_speed:
+    brake = min(<span class="number">0.3</span>, (ego_speed - target_speed) / <span class="number">10.0</span>)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flow-section">
+                    <h4>Mode 2: Following Control (Lead Vehicle Present)</h4>
+                    
+                    <div class="flow-step" data-step="1">
+                        <h4>Distance Calculation</h4>
+                        <p>Compute actual gap and desired safe distance:</p>
+                        <div class="code-block">
+distance = lead_x - ego_x
+desired_distance = max(<span class="number">10.0</span>, ego_speed * <span class="number">2.0</span>)  <span class="comment"># 2-second time gap</span>
+distance_error = distance - desired_distance
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="2">
+                        <h4>Control Decision</h4>
+                        <p>Apply proportional-derivative (PD) control based on distance error:</p>
+                        <div class="code-block">
+<span class="keyword">if</span> distance_error < <span class="number">0</span>:  <span class="comment"># Too close - BRAKE</span>
+    brake_intensity = min(<span class="number">0.8</span>, -distance_error / <span class="number">20.0</span>)
+    <span class="keyword">if</span> relative_speed > <span class="number">0</span>:  <span class="comment"># And approaching</span>
+        brake_intensity += min(<span class="number">0.2</span>, relative_speed / <span class="number">10.0</span>)
+    <span class="keyword">return</span> (<span class="number">0.0</span>, brake_intensity)
+
+<span class="keyword">elif</span> distance_error > <span class="number">10.0</span>:  <span class="comment"># Far enough - ACCELERATE</span>
+    <span class="keyword">if</span> ego_speed < min(target_speed, lead_speed):
+        throttle = min(<span class="number">0.6</span>, distance_error / <span class="number">30.0</span>)
+        <span class="keyword">return</span> (throttle, <span class="number">0.0</span>)
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="3">
+                        <h4>Speed Matching</h4>
+                        <p>In optimal range, match lead vehicle speed:</p>
+                        <div class="code-block">
+<span class="keyword">if</span> ego_speed < lead_speed:
+    <span class="keyword">return</span> (<span class="number">0.2</span>, <span class="number">0.0</span>)  <span class="comment"># Slight acceleration</span>
+<span class="keyword">elif</span> ego_speed > lead_speed:
+    <span class="keyword">return</span> (<span class="number">0.0</span>, <span class="number">0.1</span>)  <span class="comment"># Slight braking</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>ACC Parameters</h3>
+                
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Value</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td><code>TARGET_SPEED</code></td>
+                        <td>20.0 m/s (72 km/h)</td>
+                        <td>Maximum cruise speed in free-flow conditions</td>
+                    </tr>
+                    <tr>
+                        <td><code>SAFE_TIME_GAP</code></td>
+                        <td>2.0 seconds</td>
+                        <td>Time-based following distance (increases with speed)</td>
+                    </tr>
+                    <tr>
+                        <td><code>MIN_DISTANCE</code></td>
+                        <td>10.0 meters</td>
+                        <td>Minimum gap at low speeds</td>
+                    </tr>
+                    <tr>
+                        <td><code>MAX_THROTTLE</code></td>
+                        <td>1.0 (100%)</td>
+                        <td>Maximum acceleration pedal position</td>
+                    </tr>
+                    <tr>
+                        <td><code>MAX_BRAKE</code></td>
+                        <td>1.0 (100%)</td>
+                        <td>Maximum brake pedal position</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="protocol">
+                <h2>UDPDriver Control Protocol</h2>
+                
+                <h3>Message Format</h3>
+                
+                <p>Control commands are sent as binary UDP packets using Python's <code>struct</code> module:</p>
+                
+                <div class="code-block">
+msg = struct.pack(
+    <span class="string">'iiiiddddB'</span>,      <span class="comment"># Format string</span>
+    version,              <span class="comment"># int: Protocol version (1)</span>
+    input_mode,           <span class="comment"># int: Control mode (1 = driver input)</span>
+    object_id,            <span class="comment"># int: Vehicle ID (0 for first vehicle)</span>
+    frame_nr,             <span class="comment"># int: Frame counter (increments each message)</span>
+    throttle,             <span class="comment"># double: 0.0 to 1.0</span>
+    brake,                <span class="comment"># double: 0.0 to 1.0</span>
+    clutch,               <span class="comment"># double: 0.0 to 1.0 (not used in this demo)</span>
+    steering,             <span class="comment"># double: -1.0 to 1.0</span>
+    handbrake             <span class="comment"># unsigned char: 0 or 1</span>
+)
+                </div>
+                
+                <h3>Input Modes</h3>
+                
+                <table>
+                    <tr>
+                        <th>Mode</th>
+                        <th>Value</th>
+                        <th>Description</th>
+                        <th>Use Case</th>
+                    </tr>
+                    <tr>
+                        <td>driverInput</td>
+                        <td>1</td>
+                        <td>Throttle, brake, steering pedal positions</td>
+                        <td><strong>Used in OSI2</strong> for realistic vehicle control</td>
+                    </tr>
+                    <tr>
+                        <td>stateXYZHPR</td>
+                        <td>2</td>
+                        <td>Full 3D position and orientation</td>
+                        <td>Teleportation, trajectory following</td>
+                    </tr>
+                    <tr>
+                        <td>stateXYH</td>
+                        <td>3</td>
+                        <td>2D position and heading</td>
+                        <td>Planar motion control</td>
+                    </tr>
+                    <tr>
+                        <td>stateH</td>
+                        <td>4</td>
+                        <td>Heading only</td>
+                        <td>Steering-only control</td>
+                    </tr>
+                </table>
+                
+                <div class="warning-box">
+                    <h4>⚠️ Important Notes:</h4>
+                    <ul>
+                        <li><strong>Network Byte Order:</strong> Python's struct uses native byte order by default</li>
+                        <li><strong>Port Assignment:</strong> Each vehicle gets <code>BasePort + vehicle_id</code></li>
+                        <li><strong>Frame Counter:</strong> Must increment to indicate fresh data</li>
+                        <li><strong>Asynchronous Mode:</strong> esmini applies controls at next simulation step</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="usage">
+                <h2>Running the System</h2>
+                
+                <h3>Prerequisites</h3>
+                <div class="code-block">
+<span class="comment"># Install Python dependencies</span>
+pip install protobuf==3.20.2
+
+<span class="comment"># Or use requirements file from analysis/osi</span>
+cd /home/nuju/repo/acc/analysis/osi
+pip install -r requirements.txt
+                </div>
+                
+                <h3>Quick Start</h3>
+                <div class="code-block">
+<span class="comment"># Automated test with visualization</span>
+cd /home/nuju/repo/acc/analysis/osi2
+./run_test.sh
+                </div>
+                
+                <h3>Manual Execution</h3>
+                <div class="code-block">
+<span class="comment"># Terminal 1: Start the ACC controller</span>
+cd /home/nuju/repo/acc/analysis/osi2
+python3 vehicle_controller.py
+
+<span class="comment"># Terminal 2: Start esmini with visualization</span>
+cd /home/nuju/repo/acc/analysis/osi2
+../../esmini/bin/esmini --window 60 60 800 400 \
+                         --osc acc_scenario.xosc \
+                         --osi_receiver_ip 127.0.0.1 \
+                         --fixed_timestep 0.05
+                </div>
+                
+                <h3>Expected Output</h3>
+                <div class="code-block">
+============================================================
+OSI-based Vehicle Controller with Simple ACC
+============================================================
+
+Configuration:
+  Target Speed: 20.0 m/s (72.0 km/h)
+  Safe Time Gap: 2.0 seconds
+  Minimum Distance: 10.0 meters
+
+Starting receiver and controller...
+
+OSI Receiver listening on 127.0.0.1:48198
+Vehicle Controller <span class="keyword">for</span> ID=<span class="number">0</span> sending to port <span class="number">53995</span>
+
+[<span class="number">0087</span>] t=<span class="number">4.350</span>s | Ego: x=  <span class="number">45.2</span>m v=<span class="number">12.30</span>m/s (<span class="number">44.3</span>km/h) | Lead: x=  <span class="number">92.7</span>m v=<span class="number">15.00</span>m/s dist= <span class="number">47.5</span>m | Ctrl: T=<span class="number">0.40</span> B=<span class="number">0.00</span>
+[<span class="number">0142</span>] t=<span class="number">7.100</span>s | Ego: x=  <span class="number">98.5</span>m v=<span class="number">17.23</span>m/s (<span class="number">62.0</span>km/h) | Lead: x= <span class="number">138.2</span>m v=<span class="number">15.00</span>m/s dist= <span class="number">39.7</span>m | Ctrl: T=<span class="number">0.00</span> B=<span class="number">0.15</span>
+[<span class="number">0198</span>] t=<span class="number">9.900</span>s | Ego: x= <span class="number">148.3</span>m v=<span class="number">15.12</span>m/s (<span class="number">54.4</span>km/h) | Lead: x= <span class="number">180.0</span>m v=<span class="number">15.00</span>m/s dist= <span class="number">31.7</span>m | Ctrl: T=<span class="number">0.00</span> B=<span class="number">0.05</span>
+                </div>
+                
+                <div class="success-box">
+                    <h4>✅ What You Should See:</h4>
+                    <ul>
+                        <li><strong>Visual:</strong> esmini window showing two cars - white (ego) behind red (target)</li>
+                        <li><strong>Behavior:</strong> Ego accelerates, approaches target, then maintains ~30-40m following distance</li>
+                        <li><strong>Console:</strong> Real-time updates showing positions, speeds, and control outputs</li>
+                        <li><strong>Convergence:</strong> After ~10 seconds, both vehicles cruise at ~15 m/s (54 km/h)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="behavior">
+                <h2>Expected Behavior Analysis</h2>
+                
+                <h3>Phase-by-Phase Breakdown</h3>
+                
+                <div class="flow-section">
+                    <div class="flow-step" data-step="1">
+                        <h4>Initial Acceleration (0-3s)</h4>
+                        <p><strong>Situation:</strong> Ego at standstill, Target 60m ahead at 54 km/h</p>
+                        <p><strong>Behavior:</strong> No lead vehicle detected → Cruise control mode</p>
+                        <p><strong>Action:</strong> Full throttle (0.5-0.6) to reach target speed</p>
+                        <p><strong>Speed:</strong> 0 → 15 m/s</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="2">
+                        <h4>Approach Phase (3-7s)</h4>
+                        <p><strong>Situation:</strong> Ego gaining speed, closing gap to target</p>
+                        <p><strong>Behavior:</strong> Lead vehicle now detected → Switch to following mode</p>
+                        <p><strong>Action:</strong> Continue accelerating but monitor distance</p>
+                        <p><strong>Distance:</strong> 60m → 35m</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="3">
+                        <h4>Braking Phase (7-12s)</h4>
+                        <p><strong>Situation:</strong> Ego traveling faster than target, gap shrinking</p>
+                        <p><strong>Behavior:</strong> Distance error becomes negative</p>
+                        <p><strong>Action:</strong> Apply progressive braking (0.1-0.3)</p>
+                        <p><strong>Speed:</strong> 18 m/s → 15 m/s</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="4">
+                        <h4>Oscillation Damping (12-20s)</h4>
+                        <p><strong>Situation:</strong> Small over/undershoots around optimal distance</p>
+                        <p><strong>Behavior:</strong> Fine-tuning speed match</p>
+                        <p><strong>Action:</strong> Small throttle/brake corrections (0.1-0.2)</p>
+                        <p><strong>Distance:</strong> 28-35m (oscillating)</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="5">
+                        <h4>Steady-State Following (20-60s)</h4>
+                        <p><strong>Situation:</strong> Stable following achieved</p>
+                        <p><strong>Behavior:</strong> Minimal control corrections</p>
+                        <p><strong>Action:</strong> Maintain current speed with slight adjustments</p>
+                        <p><strong>Distance:</strong> ~30m (desired: 15 m/s × 2s = 30m)</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="customization">
+                <h2>Customization & Tuning</h2>
+                
+                <h3>Modifying ACC Parameters</h3>
+                
+                <p>Edit <code>vehicle_controller.py</code> to adjust behavior:</p>
+                
+                <div class="code-block">
+<span class="comment"># ACC parameters (near top of file)</span>
+TARGET_SPEED = <span class="number">20.0</span>  <span class="comment"># m/s - Increase for more aggressive acceleration</span>
+SAFE_TIME_GAP = <span class="number">2.0</span>  <span class="comment"># seconds - Increase for more cautious following</span>
+MIN_DISTANCE = <span class="number">10.0</span>  <span class="comment"># meters - Minimum gap at low speeds</span>
+                </div>
+                
+                <h3>Modifying Scenario Parameters</h3>
+                
+                <p>Edit <code>acc_scenario.xosc</code> to change test conditions:</p>
+                
+                <div class="code-block">
+&lt;ParameterDeclaration name=<span class="string">"EgoStartS"</span> value=<span class="string">"20"</span>/&gt;       <span class="comment">&lt;!-- Ego start position --&gt;</span>
+&lt;ParameterDeclaration name=<span class="string">"TargetStartS"</span> value=<span class="string">"80"</span>/&gt;    <span class="comment">&lt;!-- Target start position --&gt;</span>
+&lt;ParameterDeclaration name=<span class="string">"TargetSpeed"</span> value=<span class="string">"54"</span>/&gt;     <span class="comment">&lt;!-- Target speed in km/h --&gt;</span>
+                </div>
+                
+                <h3>Advanced Control Strategies</h3>
+                
+                <div class="info-box">
+                    <h4>🎓 Enhancement Ideas:</h4>
+                    <ul>
+                        <li><strong>PID Controller:</strong> Add integral term to eliminate steady-state error</li>
+                        <li><strong>Predictive Control:</strong> Use lead vehicle acceleration for anticipatory braking</li>
+                        <li><strong>Comfort Optimization:</strong> Limit jerk (rate of acceleration change)</li>
+                        <li><strong>Multi-Vehicle Awareness:</strong> Track multiple vehicles and choose closest</li>
+                        <li><strong>Lane Change Detection:</strong> Respond to vehicles cutting in</li>
+                        <li><strong>Speed Limit Compliance:</strong> Respect road speed limits from OSI</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="troubleshooting">
+                <h2>Troubleshooting</h2>
+                
+                <h3>Common Issues</h3>
+                
+                <div class="warning-box">
+                    <h4>❌ Vehicle doesn't respond to control commands</h4>
+                    <p><strong>Symptoms:</strong> Ego vehicle remains stationary or drifts</p>
+                    <p><strong>Causes:</strong></p>
+                    <ul>
+                        <li>Controller not started before esmini</li>
+                        <li>Wrong port configuration</li>
+                        <li>UDPDriverController not activated in scenario</li>
+                    </ul>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Always start <code>vehicle_controller.py</code> FIRST</li>
+                        <li>Verify <code>BasePort = 53995</code> in scenario</li>
+                        <li>Check for <code>ActivateControllerAction</code> in Init section</li>
+                        <li>Use <code>tcpdump -i lo port 53995</code> to verify packets</li>
+                    </ul>
+                </div>
+                
+                <div class="warning-box">
+                    <h4>❌ Controller crashes or no OSI data</h4>
+                    <p><strong>Error:</strong> <code>ModuleNotFoundError: No module named 'osi3'</code></p>
+                    <p><strong>Solution:</strong></p>
+                    <div class="code-block">
+<span class="comment"># Copy OSI protobuf definitions</span>
+cp -r /home/nuju/repo/acc/esmini/scripts/osi3 \
+      /home/nuju/repo/acc/analysis/osi2/
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <h4>❌ Unstable control / oscillations</h4>
+                    <p><strong>Symptoms:</strong> Vehicle rapidly accelerates/brakes, unstable following</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Reduce controller gains in <code>compute_control()</code> method</li>
+                        <li>Increase safe time gap for more conservative behavior</li>
+                        <li>Add low-pass filtering to control outputs</li>
+                        <li>Decrease simulation timestep for smoother control</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="comparison">
+                <h2>Comparison: OSI vs OSI2</h2>
+                
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>analysis/osi</th>
+                        <th>analysis/osi2</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Communication</strong></td>
+                        <td>Unidirectional (receive only)</td>
+                        <td>Bidirectional (receive + send)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vehicle Control</strong></td>
+                        <td>Predefined scenario</td>
+                        <td>External Python control</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Use Case</strong></td>
+                        <td>Data monitoring, logging, visualization</td>
+                        <td>ADAS algorithm testing, control system validation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scenarios</strong></td>
+                        <td>Simple one-vehicle, cut-in demo</td>
+                        <td>Two-vehicle ACC following scenario</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Complexity</strong></td>
+                        <td>~150 lines (receiver only)</td>
+                        <td>~300 lines (receiver + controller + ACC)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ports Used</strong></td>
+                        <td>48198 (OSI in)</td>
+                        <td>48198 (OSI in) + 53995 (control out)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Control Loop</strong></td>
+                        <td>Open-loop (observe only)</td>
+                        <td>Closed-loop (sense-decide-act)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="osi3-directory">
+                <h2>OSI3 Protocol Buffers Directory</h2>
+                
+                <div class="info-box">
+                    <p><strong>The <code>osi3/</code> directory contains Python Protocol Buffers (protobuf) definitions for the Open Simulation Interface (OSI) standard.</strong> These files define the data structures used for exchanging perception and world model information between simulation and ADAS/AD systems. They are generated from OSI's .proto files using protoc compiler.</p>
+                </div>
+
+                <h3>Core OSI Files</h3>
+                
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>📦 osi_groundtruth_pb2.py</h4>
+                        <p><strong>Most Important File - Used by Our ACC System</strong></p>
+                        <p>Defines the main <code>GroundTruth</code> message that contains the complete world state:</p>
+                        <ul>
+                            <li><strong>timestamp:</strong> Simulation time</li>
+                            <li><strong>moving_object:</strong> List of all vehicles, pedestrians, bikes</li>
+                            <li><strong>stationary_object:</strong> Buildings, barriers, vegetation</li>
+                            <li><strong>lane:</strong> Lane geometry and boundaries</li>
+                            <li><strong>traffic_sign/traffic_light:</strong> Road infrastructure</li>
+                            <li><strong>environmental_conditions:</strong> Weather, lighting</li>
+                        </ul>
+                        <p><em>This is what esmini sends over UDP port 48198 in our test.</em></p>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🚗 osi_object_pb2.py</h4>
+                        <p><strong>Vehicle and Object Definitions</strong></p>
+                        <p>Defines the structure of moving and stationary objects:</p>
+                        <ul>
+                            <li><strong>MovingObject:</strong> Vehicles, pedestrians, animals
+                                <ul>
+                                    <li>id: Unique identifier</li>
+                                    <li>type: CAR, TRUCK, PEDESTRIAN, etc.</li>
+                                    <li>base: Position, orientation, dimensions, velocity, acceleration</li>
+                                    <li>vehicle_classification: Car model info</li>
+                                </ul>
+                            </li>
+                            <li><strong>StationaryObject:</strong> Static environment elements</li>
+                            <li>Used to extract ego vehicle position and lead vehicle distance</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🧭 osi_common_pb2.py</h4>
+                        <p><strong>Common Data Types</strong></p>
+                        <p>Fundamental geometric and physical primitives used throughout OSI:</p>
+                        <ul>
+                            <li><strong>Vector3d:</strong> 3D coordinates (x, y, z)</li>
+                            <li><strong>Orientation3d:</strong> Roll, pitch, yaw angles</li>
+                            <li><strong>Dimension3d:</strong> Width, length, height</li>
+                            <li><strong>BaseMoving/BaseStationary:</strong> Core object properties (position, velocity, acceleration, bounding box)</li>
+                            <li><strong>Identifier:</strong> Unique object ID</li>
+                        </ul>
+                        <p><em>Used by every OSI message for basic geometry.</em></p>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🛣️ osi_lane_pb2.py</h4>
+                        <p><strong>Lane Geometry and Classification</strong></p>
+                        <p>Describes road lane structure for path planning:</p>
+                        <ul>
+                            <li><strong>Lane:</strong> Complete lane definition
+                                <ul>
+                                    <li>id: Lane identifier</li>
+                                    <li>classification: Lane type (driving, shoulder, parking, etc.)</li>
+                                    <li>center_line: 3D polyline of lane center</li>
+                                    <li>left/right_boundary: Lane boundaries</li>
+                                </ul>
+                            </li>
+                            <li><strong>LaneBoundary:</strong> Marking type (solid, dashed) and geometry</li>
+                            <li>Critical for Lane Keeping Assist (LKA) systems</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Road Infrastructure Files</h3>
+                
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>🚦 osi_trafficlight_pb2.py</h4>
+                        <p>Traffic light state and geometry:</p>
+                        <ul>
+                            <li>classification: RED, YELLOW, GREEN, FLASHING</li>
+                            <li>assigned_lane: Which lanes it controls</li>
+                            <li>base: Position and orientation</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🚸 osi_trafficsign_pb2.py</h4>
+                        <p>Traffic sign detection data:</p>
+                        <ul>
+                            <li>type: Speed limit, stop, yield, etc.</li>
+                            <li>value: Speed limit value, distance</li>
+                            <li>position: Geographic location</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🎨 osi_roadmarking_pb2.py</h4>
+                        <p>Road surface markings:</p>
+                        <ul>
+                            <li>classification: Arrows, crosswalks, stop lines</li>
+                            <li>color: White, yellow, blue</li>
+                            <li>base_polygon: Marking boundary</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🌤️ osi_environment_pb2.py</h4>
+                        <p>Environmental conditions:</p>
+                        <ul>
+                            <li>TimeOfDay: Time and date</li>
+                            <li>AmbientIllumination: Lighting conditions</li>
+                            <li>Weather: Rain, fog, snow intensity</li>
+                            <li>Wind and temperature</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Advanced Features</h3>
+                
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>🧠 osi_logicallane_pb2.py</h4>
+                        <p><strong>High-Level Lane Connectivity</strong></p>
+                        <p>Logical lane network for route planning:</p>
+                        <ul>
+                            <li>predecessor/successor: Connected lanes</li>
+                            <li>left/right_adjacent_lane: Neighboring lanes</li>
+                            <li>Used for lane change decisions</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📍 osi_referenceline_pb2.py</h4>
+                        <p><strong>Road Reference Geometry</strong></p>
+                        <p>Defines road centerlines and geometry:</p>
+                        <ul>
+                            <li>polyline: Road center path</li>
+                            <li>Used as reference for lane coordinates</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>👤 osi_occupant_pb2.py</h4>
+                        <p><strong>Vehicle Occupants</strong></p>
+                        <p>Information about people in vehicles:</p>
+                        <ul>
+                            <li>seat_position: Driver, passenger locations</li>
+                            <li>classification: Age, size</li>
+                            <li>Used for safety system evaluation</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>⚡ osi_trafficcommandupdate_pb2.py</h4>
+                        <p><strong>Dynamic Traffic Control</strong></p>
+                        <p>Commands for changing traffic infrastructure:</p>
+                        <ul>
+                            <li>Update traffic light states during simulation</li>
+                            <li>Modify speed limits dynamically</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Utility Files</h3>
+                
+                <div class="code-block">
+                    <strong>osi_version_pb2.py</strong> - OSI protocol version information (currently OSI 3.x)<br>
+                    <strong>__init__.py</strong> - Python package initialization file (makes osi3 importable as module)
+                </div>
+
+                <div class="hero-box">
+                    <h4>💡 How These Files Work Together</h4>
+                    <p>In our ACC system, the flow is:</p>
+                    <ol>
+                        <li><strong>esmini</strong> generates world state and serializes to <code>GroundTruth</code> protobuf</li>
+                        <li>Sends binary protobuf data via UDP to port 48198</li>
+                        <li><strong>vehicle_controller.py</strong> receives data and imports <code>osi_groundtruth_pb2</code></li>
+                        <li>Calls <code>GroundTruth.FromString(data)</code> to deserialize</li>
+                        <li>Accesses nested messages: <code>gt.moving_object[i].base.position.x</code></li>
+                        <li>This chain uses: groundtruth → object → common (for position, velocity)</li>
+                        <li>ACC algorithm processes data and sends control commands back</li>
+                    </ol>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ Important Notes</h4>
+                    <ul>
+                        <li><strong>Version Compatibility:</strong> OSI protobuf files must match esmini's OSI version. We use protobuf 3.20.2 compatible with esmini 2.59.0</li>
+                        <li><strong>File Size:</strong> These generated Python files are large (hundreds of KB each) because they contain all message definitions and field descriptors</li>
+                        <li><strong>Don't Edit:</strong> These are auto-generated files. Never modify them manually. If you need different fields, regenerate from .proto source files</li>
+                        <li><strong>Import Pattern:</strong> Always import like: <code>from osi3.osi_groundtruth_pb2 import GroundTruth</code></li>
+                    </ul>
+                </div>
+
+                <h3>Protobuf Installation</h3>
+                
+                <div class="code-block">
+# Install protobuf Python package (already in requirements.txt)<br>
+pip install protobuf==3.20.2<br>
+<br>
+# The osi3/ directory comes from esmini's pre-generated Python files<br>
+# Located in: esmini/scripts/osi3/
+                </div>
+
+                <p><strong>For deeper understanding,</strong> explore the original OSI specification at <a href="https://github.com/OpenSimulationInterface/open-simulation-interface" target="_blank">github.com/OpenSimulationInterface/open-simulation-interface</a> where the .proto source files are documented.</p>
+            </section>
+
+            <section id="next-steps">
+                <h2>Future Enhancements</h2>
+                
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>🎯 More Realistic ACC</h4>
+                        <ul>
+                            <li>Model-based predictive control (MPC)</li>
+                            <li>Kalman filtering for state estimation</li>
+                            <li>Consider target acceleration</li>
+                            <li>Implement comfort constraints</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🚗 Additional ADAS Features</h4>
+                        <ul>
+                            <li>Lane Keeping Assist (LKA)</li>
+                            <li>Automatic Emergency Braking (AEB)</li>
+                            <li>Traffic Sign Recognition</li>
+                            <li>Blind Spot Detection</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📊 Data Analysis</h4>
+                        <ul>
+                            <li>Log OSI and control data to files</li>
+                            <li>Post-processing with pandas</li>
+                            <li>Visualization with matplotlib</li>
+                            <li>Performance metrics (jerk, time gaps)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🔗 System Integration</h4>
+                        <ul>
+                            <li>Connect to ROS/ROS2</li>
+                            <li>Interface with CARLA simulator</li>
+                            <li>Co-simulation with Simulink</li>
+                            <li>Hardware-in-the-loop (HIL) testing</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p><strong>OSI2: Bidirectional Vehicle Control Guide</strong></p>
+            <p>Closed-Loop ADAS Testing Framework | February 2026</p>
+            <p style="margin-top: 20px; opacity: 0.9;">Building the foundation for autonomous driving development</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSI Communication Test - Complete Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            font-size: 1.8em;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin: 25px 0 15px 0;
+            font-size: 1.4em;
+        }
+        
+        h4 {
+            color: #555;
+            margin: 20px 0 10px 0;
+            font-size: 1.2em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .flow-diagram {
+            background: #f8f9fa;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .flow-step {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+            padding-left: 60px;
+        }
+        
+        .flow-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        .code-block .comment {
+            color: #75715e;
+        }
+        
+        .code-block .keyword {
+            color: #66d9ef;
+        }
+        
+        .code-block .string {
+            color: #e6db74;
+        }
+        
+        .code-block .function {
+            color: #a6e22e;
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+        
+        li {
+            margin: 10px 0;
+        }
+        
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .component-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .component-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .component-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .architecture-diagram {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .diagram-box {
+            display: inline-block;
+            padding: 20px 30px;
+            margin: 10px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #667eea;
+            margin: 0 10px;
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .toc {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+        
+        .toc h3 {
+            margin-top: 0;
+        }
+        
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .toc li {
+            margin: 8px 0;
+        }
+        
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 OSI Communication Test Guide</h1>
+            <p>Understanding Open Simulation Interface (OSI) with esmini</p>
+        </header>
+        
+        <div class="content">
+            <div class="toc">
+                <h3>📋 Table of Contents</h3>
+                <ul>
+                    <li><a href="#introduction">1. Introduction to OSI</a></li>
+                    <li><a href="#architecture">2. System Architecture</a></li>
+                    <li><a href="#components">3. Component Overview</a></li>
+                    <li><a href="#control-flow">4. Control Flow & Data Flow</a></li>
+                    <li><a href="#implementation">5. Implementation Details</a></li>
+                    <li><a href="#running">6. Running the Test</a></li>
+                    <li><a href="#osi-data">7. Understanding OSI Data</a></li>
+                    <li><a href="#troubleshooting">8. Troubleshooting</a></li>
+                </ul>
+            </div>
+
+            <section id="introduction">
+                <h2>1. Introduction to OSI (Open Simulation Interface)</h2>
+                
+                <p>The <strong>Open Simulation Interface (OSI)</strong> is a standardized interface specification for communication between simulation tools and modules in the automotive domain. It was developed by the ASAM (Association for Standardization of Automation and Measuring Systems) community to enable modular simulation architectures.</p>
+                
+                <div class="info-box">
+                    <h4>🎯 Key Purposes of OSI:</h4>
+                    <ul>
+                        <li><strong>Standardization:</strong> Provides a common language for simulation tools</li>
+                        <li><strong>Modularity:</strong> Allows different simulation components to work together</li>
+                        <li><strong>Interoperability:</strong> Enables mixing tools from different vendors</li>
+                        <li><strong>Sensor Simulation:</strong> Supports virtual sensor modeling and testing</li>
+                        <li><strong>ADAS/AD Development:</strong> Critical for autonomous driving system development</li>
+                    </ul>
+                </div>
+                
+                <h3>What OSI Defines</h3>
+                <p>OSI uses <strong>Protocol Buffers (protobuf)</strong> as its serialization format, defining several message types:</p>
+                
+                <table>
+                    <tr>
+                        <th>Message Type</th>
+                        <th>Description</th>
+                        <th>Use Case</th>
+                    </tr>
+                    <tr>
+                        <td><strong>GroundTruth</strong></td>
+                        <td>Complete "god's eye view" of the simulation</td>
+                        <td>Perfect sensor simulation, validation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SensorView</strong></td>
+                        <td>World as seen from a specific sensor</td>
+                        <td>Realistic sensor modeling</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SensorData</strong></td>
+                        <td>Processed sensor output</td>
+                        <td>Sensor fusion, perception testing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TrafficCommand</strong></td>
+                        <td>Commands to control traffic participants</td>
+                        <td>Scenario control</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="architecture">
+                <h2>2. System Architecture</h2>
+                
+                <p>Our test setup demonstrates a simple but complete OSI communication pipeline between esmini (the simulator) and a Python-based receiver.</p>
+                
+                <div class="architecture-diagram">
+                    <h3>Communication Architecture</h3>
+                    <div style="margin: 30px 0;">
+                        <div class="diagram-box" style="background: #e3f2fd;">
+                            OpenSCENARIO File<br>
+                            <small>(cut-in.xosc)</small>
+                        </div>
+                        <div class="arrow">↓</div>
+                        <div class="diagram-box" style="background: #fff3e0;">
+                            esmini Simulator<br>
+                            <small>(Physics & Rendering)</small>
+                        </div>
+                        <div class="arrow">↓</div>
+                        <div class="diagram-box" style="background: #f3e5f5;">
+                            OSI GroundTruth<br>
+                            <small>(Protobuf serialization)</small>
+                        </div>
+                        <div class="arrow">↓</div>
+                        <div class="diagram-box" style="background: #e8f5e9;">
+                            UDP Socket<br>
+                            <small>(127.0.0.1:48198)</small>
+                        </div>
+                        <div class="arrow">↓</div>
+                        <div class="diagram-box" style="background: #fce4ec;">
+                            Python OSI Receiver<br>
+                            <small>(osi_receiver.py)</small>
+                        </div>
+                        <div class="arrow">↓</div>
+                        <div class="diagram-box" style="background: #e0f2f1;">
+                            Data Processing<br>
+                            <small>(Parse & Display)</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <h4>⚠️ Important Notes:</h4>
+                    <ul>
+                        <li>Communication is <strong>unidirectional</strong>: esmini → receiver</li>
+                        <li>Uses <strong>UDP protocol</strong> for low-latency transmission</li>
+                        <li>Port <strong>48198</strong> is the default OSI port for esmini</li>
+                        <li>Messages can be <strong>fragmented</strong> if they exceed UDP buffer size</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="components">
+                <h2>3. Component Overview</h2>
+                
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>📄 simple_scenario.xosc</h4>
+                        <p>An OpenSCENARIO file defining the simulation scenario with vehicle entities, initial positions, and actions. Written in XML format following OpenSCENARIO 1.1 specification.</p>
+                        <p><strong>Key Elements:</strong></p>
+                        <ul>
+                            <li>Vehicle definitions</li>
+                            <li>Road network reference</li>
+                            <li>Initial positions & speeds</li>
+                            <li>Trigger conditions</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📄 cut-in.xosc</h4>
+                        <p>A more complex scenario demonstrating lane change and braking maneuvers. Shows interaction between two vehicles (Ego and OverTaker).</p>
+                        <p><strong>Features:</strong></p>
+                        <ul>
+                            <li>Two vehicle entities</li>
+                            <li>Lane change maneuver</li>
+                            <li>Braking action</li>
+                            <li>Time-based triggers</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🔧 esmini</h4>
+                        <p>Environment Simulator Minimalistic (esmini) is an OpenSCENARIO player that executes scenarios and generates OSI messages.</p>
+                        <p><strong>Capabilities:</strong></p>
+                        <ul>
+                            <li>3D visualization</li>
+                            <li>Physics simulation</li>
+                            <li>OSI output generation</li>
+                            <li>Multiple output formats</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>🐍 osi_receiver.py</h4>
+                        <p>Python script that receives, parses, and displays OSI GroundTruth messages using the OSI protobuf definitions.</p>
+                        <p><strong>Functions:</strong></p>
+                        <ul>
+                            <li>UDP socket listening</li>
+                            <li>Message reassembly</li>
+                            <li>Protobuf parsing</li>
+                            <li>Data visualization</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📦 osi3/</h4>
+                        <p>Directory containing OSI protobuf definitions compiled for Python. These define the structure of OSI messages.</p>
+                        <p><strong>Key Files:</strong></p>
+                        <ul>
+                            <li>osi_groundtruth_pb2.py</li>
+                            <li>osi_object_pb2.py</li>
+                            <li>osi_common_pb2.py</li>
+                            <li>osi_lane_pb2.py</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card">
+                        <h4>📜 run_test.sh</h4>
+                        <p>Bash script that orchestrates the test execution by starting the receiver and simulator in proper sequence.</p>
+                        <p><strong>Actions:</strong></p>
+                        <ul>
+                            <li>Starts OSI receiver</li>
+                            <li>Launches esmini</li>
+                            <li>Waits for completion</li>
+                            <li>Cleanup processes</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="control-flow">
+                <h2>4. Control Flow & Data Flow</h2>
+                
+                <h3>Initialization Phase</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step" data-step="1">
+                        <h4>Start OSI Receiver</h4>
+                        <p>The Python receiver creates a UDP socket and binds to <code>127.0.0.1:48198</code>. It enters a blocking receive state, waiting for OSI messages.</p>
+                        <div class="code-block">
+self.sock = socket(AF_INET, SOCK_DGRAM)
+self.sock.bind(('127.0.0.1', 48198))
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="2">
+                        <h4>Launch esmini Simulator</h4>
+                        <p>esmini loads the OpenSCENARIO file, initializes the scene, and prepares OSI output. The flag <code>--osi_receiver_ip 127.0.0.1</code> configures the destination.</p>
+                        <div class="code-block">
+esmini --window 60 60 800 400 \
+       --osc cut-in.xosc \
+       --osi_receiver_ip 127.0.0.1
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="3">
+                        <h4>Scene Initialization</h4>
+                        <p>esmini reads the scenario file, creates vehicle entities, positions them according to initial conditions, and sets up the road network from the referenced XODR file.</p>
+                    </div>
+                </div>
+                
+                <h3>Simulation Loop (Every Timestep)</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step" data-step="1">
+                        <h4>Update Physics</h4>
+                        <p>esmini advances the simulation by one timestep (typically 0.05s). Vehicle positions, velocities, and accelerations are computed based on controllers and scenario actions.</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="2">
+                        <h4>Generate OSI GroundTruth</h4>
+                        <p>esmini constructs an OSI GroundTruth message containing:</p>
+                        <ul>
+                            <li><strong>Timestamp:</strong> Simulation time</li>
+                            <li><strong>Moving Objects:</strong> All vehicles with position, orientation, velocity, acceleration</li>
+                            <li><strong>Stationary Objects:</strong> Road infrastructure, signs, barriers</li>
+                            <li><strong>Lane Information:</strong> Road geometry and lane structure</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="flow-step" data-step="3">
+                        <h4>Serialize to Protobuf</h4>
+                        <p>The OSI message is serialized into binary format using Protocol Buffers. This creates a compact, efficient representation.</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="4">
+                        <h4>Fragment & Package</h4>
+                        <p>If the message exceeds 8192 bytes, esmini splits it into multiple fragments. Each fragment gets a header:</p>
+                        <div class="code-block">
+<span class="comment">// Header structure (8 bytes)</span>
+<span class="keyword">struct</span> {
+    <span class="keyword">int</span> counter;        <span class="comment">// Fragment sequence: 1, 2, ..., -N (negative = last)</span>
+    <span class="keyword">unsigned int</span> size; <span class="comment">// Fragment payload size</span>
+};
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="5">
+                        <h4>UDP Transmission</h4>
+                        <p>Each fragment is sent via UDP to <code>127.0.0.1:48198</code>. UDP ensures low latency but doesn't guarantee delivery or order.</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="6">
+                        <h4>Receive & Reassemble</h4>
+                        <p>The Python receiver collects fragments, using the counter to reassemble the complete message:</p>
+                        <div class="code-block">
+<span class="keyword">while not</span> done:
+    msg = self.sock.recvfrom(buffersize)[<span class="string">0</span>]
+    counter, size, frame = struct.unpack(<span class="string">'iI{}s'</span>, msg)
+    
+    <span class="keyword">if</span> counter == <span class="string">1</span>:
+        complete_msg = <span class="string">b''</span>
+    
+    complete_msg += frame
+    
+    <span class="keyword">if</span> counter < <span class="string">0</span>:  <span class="comment"># Last fragment</span>
+        done = <span class="keyword">True</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="7">
+                        <h4>Parse Protobuf</h4>
+                        <p>The complete binary message is deserialized back into an OSI GroundTruth object:</p>
+                        <div class="code-block">
+self.osi_msg.ParseFromString(complete_msg)
+<span class="keyword">return</span> self.osi_msg
+                        </div>
+                    </div>
+                    
+                    <div class="flow-step" data-step="8">
+                        <h4>Process & Display</h4>
+                        <p>The receiver extracts relevant data and prints it in human-readable format. In a real system, this data would feed into perception algorithms, sensor models, or control systems.</p>
+                    </div>
+                    
+                    <div class="flow-step" data-step="9">
+                        <h4>Render Frame (Optional)</h4>
+                        <p>If esmini is running with visualization (<code>--window</code>), it renders the 3D scene showing vehicle positions and movements.</p>
+                    </div>
+                </div>
+                
+                <div class="success-box">
+                    <h4>✅ This loop repeats at the configured timestep (default 0.05s = 20Hz) until the scenario ends or is manually stopped.</h4>
+                </div>
+            </section>
+
+            <section id="implementation">
+                <h2>5. Implementation Details</h2>
+                
+                <h3>OSI Message Structure</h3>
+                <p>The GroundTruth message we receive contains hierarchical data:</p>
+                
+                <div class="code-block">
+<span class="keyword">message</span> <span class="function">GroundTruth</span> {
+    Timestamp timestamp;                          <span class="comment">// Simulation time</span>
+    <span class="keyword">repeated</span> MovingObject moving_object;        <span class="comment">// Dynamic entities</span>
+    <span class="keyword">repeated</span> StationaryObject stationary_object;<span class="comment">// Static objects</span>
+    <span class="keyword">repeated</span> Lane lane;                          <span class="comment">// Lane boundaries</span>
+    <span class="keyword">repeated</span> LaneBoundary lane_boundary;        <span class="comment">// Road markings</span>
+    <span class="keyword">repeated</span> TrafficSign traffic_sign;          <span class="comment">// Signs & signals</span>
+    <span class="keyword">repeated</span> TrafficLight traffic_light;        <span class="comment">// Traffic lights</span>
+    <span class="comment">// ... more fields</span>
+}
+                </div>
+                
+                <h3>Moving Object Data</h3>
+                <p>Each vehicle in the simulation is represented as a MovingObject:</p>
+                
+                <div class="code-block">
+<span class="keyword">message</span> <span class="function">MovingObject</span> {
+    Identifier id;                    <span class="comment">// Unique object ID</span>
+    BaseMoving base;                  <span class="comment">// Position, velocity, acceleration</span>
+    Type type;                        <span class="comment">// Vehicle, pedestrian, etc.</span>
+    VehicleClassification vehicle_classification;
+    Dimension3d dimension;            <span class="comment">// Length, width, height</span>
+    <span class="comment">// ... more fields</span>
+}
+
+<span class="keyword">message</span> <span class="function">BaseMoving</span> {
+    Vector3d position;                <span class="comment">// x, y, z in global coordinates</span>
+    Orientation3d orientation;        <span class="comment">// roll, pitch, yaw</span>
+    Vector3d velocity;                <span class="comment">// vx, vy, vz</span>
+    Vector3d acceleration;            <span class="comment">// ax, ay, az</span>
+    Vector3d orientation_rate;        <span class="comment">// Angular velocities</span>
+    Vector3d orientation_acceleration;<span class="comment">// Angular accelerations</span>
+}
+                </div>
+                
+                <h3>Coordinate System</h3>
+                <div class="info-box">
+                    <h4>🧭 OSI Coordinate System:</h4>
+                    <ul>
+                        <li><strong>X-axis:</strong> Forward (along the road in the initial direction)</li>
+                        <li><strong>Y-axis:</strong> Left (perpendicular to X, to the left)</li>
+                        <li><strong>Z-axis:</strong> Up (vertical, opposite to gravity)</li>
+                        <li><strong>Origin:</strong> Typically defined by the road network XODR file</li>
+                        <li><strong>Units:</strong> Meters for distance, radians for angles</li>
+                    </ul>
+                </div>
+                
+                <h3>Timing & Synchronization</h3>
+                <p>The timestamp in OSI messages has two components:</p>
+                <div class="code-block">
+<span class="keyword">message</span> <span class="function">Timestamp</span> {
+    <span class="keyword">int64</span> seconds;      <span class="comment">// Integer seconds since simulation start</span>
+    <span class="keyword">uint32</span> nanos;       <span class="comment">// Nanosecond fraction (0-999,999,999)</span>
+}
+                </div>
+                <p>This allows sub-millisecond precision for accurate sensor timing simulation.</p>
+            </section>
+
+            <section id="running">
+                <h2>6. Running the Test</h2>
+                
+                <h3>Prerequisites</h3>
+                <div class="code-block">
+<span class="comment"># Install Python dependencies</span>
+pip install protobuf==3.20.2
+
+<span class="comment"># Or use requirements file</span>
+cd /home/nuju/repo/acc/analysis/osi
+pip install -r requirements.txt
+                </div>
+                
+                <h3>Method 1: Automated Script (Headless)</h3>
+                <div class="code-block">
+<span class="comment"># Run the automated test script</span>
+cd /home/nuju/repo/acc/analysis/osi
+./run_test.sh
+                </div>
+                
+                <h3>Method 2: Manual Execution with Visualization</h3>
+                <div class="code-block">
+<span class="comment"># Terminal 1: Start the OSI receiver</span>
+cd /home/nuju/repo/acc/analysis/osi
+python3 osi_receiver.py
+
+<span class="comment"># Terminal 2: Start esmini with visualization</span>
+cd /home/nuju/repo/acc/analysis/osi
+../../esmini/bin/esmini --window 60 60 800 400 \
+                         --osc cut-in.xosc \
+                         --osi_receiver_ip 127.0.0.1
+                </div>
+                
+                <h3>Method 3: Background Execution</h3>
+                <div class="code-block">
+<span class="comment"># Start receiver in background</span>
+cd /home/nuju/repo/acc/analysis/osi
+python3 osi_receiver.py &
+
+<span class="comment"># Start esmini with visualization</span>
+../../esmini/bin/esmini --window 60 60 800 400 \
+                         --osc cut-in.xosc \
+                         --osi_receiver_ip 127.0.0.1
+                </div>
+                
+                <div class="warning-box">
+                    <h4>⚡ Performance Tips:</h4>
+                    <ul>
+                        <li>Use <code>--headless</code> for faster-than-realtime simulation</li>
+                        <li>Adjust timestep with <code>--fixed_timestep</code> (default: 0.05s)</li>
+                        <li>Reduce OSI output frequency if needed</li>
+                        <li>Use <code>--disable_controllers</code> for pure trajectory replay</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="osi-data">
+                <h2>7. Understanding OSI Data Output</h2>
+                
+                <h3>Example Output Analysis</h3>
+                <div class="code-block">
+=== Message #42 ===
+Timestamp: 2.100000000
+Moving objects: 2
+
+Object[0] id=14
+  Position: x=92.45 y=-1.75 z=0.30
+  Rotation: yaw=0.02 pitch=0.00 roll=-0.01
+  Velocity: x=30.00 y=0.05 z=0.00
+
+Object[1] id=15
+  Position: x=85.20 y=-5.25 z=0.30
+  Rotation: yaw=0.01 pitch=0.00 roll=0.00
+  Velocity: x=36.00 y=-0.12 z=0.00
+                </div>
+                
+                <h4>Interpreting the Data:</h4>
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Value</th>
+                        <th>Meaning</th>
+                    </tr>
+                    <tr>
+                        <td>Timestamp</td>
+                        <td>2.100000000</td>
+                        <td>2.1 seconds into the simulation</td>
+                    </tr>
+                    <tr>
+                        <td>Moving objects</td>
+                        <td>2</td>
+                        <td>Two vehicles in the scene (Ego and OverTaker)</td>
+                    </tr>
+                    <tr>
+                        <td>Object ID</td>
+                        <td>14, 15</td>
+                        <td>Unique identifiers assigned by esmini</td>
+                    </tr>
+                    <tr>
+                        <td>Position x</td>
+                        <td>92.45 m</td>
+                        <td>Distance along the road from origin</td>
+                    </tr>
+                    <tr>
+                        <td>Position y</td>
+                        <td>-1.75 m</td>
+                        <td>Lateral offset (negative = right of centerline)</td>
+                    </tr>
+                    <tr>
+                        <td>Position z</td>
+                        <td>0.30 m</td>
+                        <td>Height above road surface (vehicle center of mass)</td>
+                    </tr>
+                    <tr>
+                        <td>Velocity x</td>
+                        <td>30.00 m/s</td>
+                        <td>Forward speed = 108 km/h</td>
+                    </tr>
+                    <tr>
+                        <td>Velocity y</td>
+                        <td>0.05 m/s</td>
+                        <td>Lateral motion (lane change or slip)</td>
+                    </tr>
+                </table>
+                
+                <h3>Key Observations from the Data</h3>
+                <div class="success-box">
+                    <h4>What We Can Determine:</h4>
+                    <ul>
+                        <li><strong>Relative Position:</strong> Object[1] (x=85.20) is behind Object[0] (x=92.45) by ~7.25m</li>
+                        <li><strong>Lane Position:</strong> Object[0] is in right lane (y=-1.75), Object[1] is in left lane (y=-5.25)</li>
+                        <li><strong>Speed Difference:</strong> Object[1] is faster (36 m/s vs 30 m/s) - overtaking scenario</li>
+                        <li><strong>Rate of Approach:</strong> Closing speed is 6 m/s, so gap closes in ~1.2 seconds</li>
+                        <li><strong>Stability:</strong> Small lateral velocities indicate stable motion</li>
+                    </ul>
+                </div>
+                
+                <h3>Using OSI Data for ADAS Development</h3>
+                <p>With this OSI data stream, you can implement and test:</p>
+                <ul>
+                    <li><strong>Adaptive Cruise Control (ACC):</strong> Monitor distance and relative velocity to leading vehicle</li>
+                    <li><strong>Lane Keeping Assist:</strong> Track lateral position and warn if drifting</li>
+                    <li><strong>Collision Warning:</strong> Calculate time-to-collision (TTC) from positions and velocities</li>
+                    <li><strong>Sensor Fusion:</strong> Simulate multiple sensor perspectives from ground truth</li>
+                    <li><strong>Path Planning:</strong> Use lane information to plan safe trajectories</li>
+                </ul>
+            </section>
+
+            <section id="troubleshooting">
+                <h2>8. Troubleshooting</h2>
+                
+                <h3>Common Issues & Solutions</h3>
+                
+                <h4>1. "No data received" / Timeout</h4>
+                <div class="warning-box">
+                    <strong>Symptoms:</strong> Receiver times out without getting any OSI messages.
+                    <br><br>
+                    <strong>Possible Causes:</strong>
+                    <ul>
+                        <li>Receiver not started before esmini</li>
+                        <li>Wrong IP address or port configuration</li>
+                        <li>Firewall blocking UDP port 48198</li>
+                        <li>esmini scenario failed to load</li>
+                    </ul>
+                    <strong>Solutions:</strong>
+                    <ul>
+                        <li>Always start receiver BEFORE esmini</li>
+                        <li>Verify esmini has <code>--osi_receiver_ip 127.0.0.1</code> flag</li>
+                        <li>Check firewall: <code>sudo ufw allow 48198/udp</code></li>
+                        <li>Check esmini logs for errors</li>
+                    </ul>
+                </div>
+                
+                <h4>2. "Import Error: No module named 'osi3'"</h4>
+                <div class="warning-box">
+                    <strong>Symptoms:</strong> Python can't find OSI protobuf definitions.
+                    <br><br>
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+<span class="comment"># Ensure osi3 directory exists in analysis/osi/</span>
+ls /home/nuju/repo/acc/analysis/osi/osi3/
+
+<span class="comment"># If missing, copy from esmini:</span>
+cp -r /home/nuju/repo/acc/esmini/scripts/osi3 \
+      /home/nuju/repo/acc/analysis/osi/
+                    </div>
+                </div>
+                
+                <h4>3. Vehicle Not Moving</h4>
+                <div class="warning-box">
+                    <strong>Symptoms:</strong> Velocity remains 0, position doesn't change.
+                    <br><br>
+                    <strong>Causes:</strong>
+                    <ul>
+                        <li>No speed action defined in scenario Init</li>
+                        <li>Controller not activated</li>
+                        <li>Incorrect scenario syntax</li>
+                    </ul>
+                    <strong>Solution:</strong> Use a verified scenario like <code>cut-in.xosc</code> which has proper controller setup.
+                </div>
+                
+                <h4>4. Message Parsing Errors</h4>
+                <div class="warning-box">
+                    <strong>Symptoms:</strong> "Invalid message lengths" or protobuf parsing errors.
+                    <br><br>
+                    <strong>Causes:</strong>
+                    <ul>
+                        <li>Protobuf version mismatch</li>
+                        <li>Corrupted network packets</li>
+                        <li>Out-of-order fragments</li>
+                    </ul>
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+<span class="comment"># Ensure correct protobuf version</span>
+pip install protobuf==3.20.2 --force-reinstall
+                    </div>
+                </div>
+                
+                <h3>Debugging Tips</h3>
+                <div class="info-box">
+                    <ul>
+                        <li><strong>Verbose Logging:</strong> Add <code>--log_level trace</code> to esmini for detailed output</li>
+                        <li><strong>Save OSI to File:</strong> Use <code>--osi_file output.osi</code> to capture raw data</li>
+                        <li><strong>Network Monitoring:</strong> Use <code>tcpdump</code> to verify UDP packets: <code>sudo tcpdump -i lo port 48198</code></li>
+                        <li><strong>Scenario Validation:</strong> Run <code>esmini --osc scenario.xosc --validate</code></li>
+                        <li><strong>Python Debugging:</strong> Add print statements in receiver to trace message flow</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2>9. Next Steps & Extensions</h2>
+                
+                <p>This basic OSI communication setup provides a foundation for more advanced developments:</p>
+                
+                <h3>Potential Extensions</h3>
+                <ol>
+                    <li><strong>Sensor Models:</strong> Transform GroundTruth into SensorView for realistic perception simulation</li>
+                    <li><strong>Control Loop:</strong> Implement ACC/AEB algorithms that react to OSI data</li>
+                    <li><strong>Data Logging:</strong> Store OSI streams for replay and analysis</li>
+                    <li><strong>Visualization:</strong> Create real-time plots of positions, velocities, and relative distances</li>
+                    <li><strong>Multi-Agent Scenarios:</strong> Add more vehicles and test complex traffic situations</li>
+                    <li><strong>Sensor Fusion:</strong> Combine multiple synthetic sensors (camera, radar, lidar)</li>
+                    <li><strong>Closed-Loop Simulation:</strong> Send control commands back to esmini via UDP</li>
+                    <li><strong>Co-Simulation:</strong> Connect with other tools (CARLA, SUMO, Matlab/Simulink)</li>
+                </ol>
+                
+                <div class="success-box">
+                    <h4>🎓 Learning Resources:</h4>
+                    <ul>
+                        <li><strong>OSI Specification:</strong> <a href="https://opensimulationinterface.github.io/open-simulation-interface/" target="_blank">https://opensimulationinterface.github.io/</a></li>
+                        <li><strong>esmini Documentation:</strong> <a href="https://github.com/esmini/esmini" target="_blank">https://github.com/esmini/esmini</a></li>
+                        <li><strong>OpenSCENARIO:</strong> <a href="https://www.asam.net/standards/detail/openscenario/" target="_blank">https://www.asam.net/standards/detail/openscenario/</a></li>
+                        <li><strong>Protocol Buffers:</strong> <a href="https://protobuf.dev/" target="_blank">https://protobuf.dev/</a></li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p><strong>OSI Communication Test Guide</strong></p>
+            <p>Analysis Framework for ACC Development | February 2026</p>
+            <p style="margin-top: 15px; opacity: 0.8;">Built for understanding and testing autonomous driving systems</p>
+        </footer>
+    </div>
+</body>
+</html>
