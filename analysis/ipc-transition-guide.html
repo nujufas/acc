@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transition from Embedded to IPC-based ACC Architecture</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 20px;
+        }
+        .architecture-box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        .comparison-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            background-color: #ffffcc;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .note {
+            background-color: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .diagram {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .arrow {
+            font-size: 24px;
+            color: #3498db;
+            margin: 10px;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-left: 3px solid #3498db;
+            overflow-x: auto;
+            border-radius: 4px;
+        }
+        ul {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📡 Transition Guide: Embedded to IPC-based ACC Architecture</h1>
+
+<div class="note">
+    <strong>Purpose:</strong> This document explains the architectural transition from <code>analysis/2</code> 
+    (embedded ACC in same process) to <code>analysis/3</code> (independent ACC application using IPC).
+</div>
+
+<h2>🎯 Overview</h2>
+
+<div class="architecture-box">
+    <h3>Analysis 2 Architecture (Embedded)</h3>
+    <div class="diagram">
+        <div style="display: inline-block; padding: 20px; background: #e3f2fd; border-radius: 8px; margin: 10px;">
+            <strong>Single Python Process</strong><br><br>
+            ┌──────────────────────┐<br>
+            │   esminiLib (FFI)    │<br>
+            ├──────────────────────┤<br>
+            │  ACC Controller      │<br>
+            │  • get_vehicle_state │<br>
+            │  • calculate_control │<br>
+            │  • SE_ReportObjectSpeed│<br>
+            └──────────────────────┘
+        </div>
+    </div>
+    <p><strong>Communication:</strong> Direct function calls via ctypes FFI</p>
+    <p><strong>Coupling:</strong> Tight - ACC code runs in same process as esmini</p>
+</div>
+
+<div class="architecture-box">
+    <h3>Analysis 3 Architecture (IPC-based)</h3>
+    <div class="diagram">
+        <div style="display: flex; justify-content: space-around; align-items: center;">
+            <div style="padding: 20px; background: #e8f5e9; border-radius: 8px;">
+                <strong>Process 1: esmini</strong><br><br>
+                ┌──────────────────┐<br>
+                │  Scenario Engine │<br>
+                │  • Road network  │<br>
+                │  • Target vehicle│<br>
+                │  • Visualization │<br>
+                └──────────────────┘<br>
+                        ↕️ UDP<br>
+                   OSI Groundtruth
+            </div>
+            <div class="arrow">↔</div>
+            <div style="padding: 20px; background: #fff3e0; border-radius: 8px;">
+                <strong>Process 2: ACC App</strong><br><br>
+                ┌──────────────────┐<br>
+                │  ACC Controller  │<br>
+                │  • Receive states│<br>
+                │  • Calculate ACC │<br>
+                │  • Send commands │<br>
+                └──────────────────┘<br>
+                        ↕️ UDP<br>
+                    Vehicle State
+            </div>
+        </div>
+    </div>
+    <p><strong>Communication:</strong> UDP sockets with OSI protocol + custom state commands</p>
+    <p><strong>Coupling:</strong> Loose - Independent processes, can run on different machines</p>
+</div>
+
+<h2>🔄 Key Changes</h2>
+
+<table class="comparison-table">
+    <tr>
+        <th>Aspect</th>
+        <th>Analysis 2 (Embedded)</th>
+        <th>Analysis 3 (IPC)</th>
+        <th>Reason for Change</th>
+    </tr>
+    <tr>
+        <td><strong>Process Model</strong></td>
+        <td>Single process</td>
+        <td>Two independent processes</td>
+        <td>Better isolation, crash protection</td>
+    </tr>
+    <tr>
+        <td><strong>Data Exchange</strong></td>
+        <td>Direct ctypes function calls</td>
+        <td>UDP sockets with OSI protocol</td>
+        <td>Industry standard, network-capable</td>
+    </tr>
+    <tr>
+        <td><strong>Controller Type</strong></td>
+        <td>ExternalController (mode=additive)</td>
+        <td>UDPDriverController</td>
+        <td>Designed for network control</td>
+    </tr>
+    <tr>
+        <td><strong>State Retrieval</strong></td>
+        <td>SE_GetObjectState() API</td>
+        <td>OSI GroundTruth message</td>
+        <td>Standardized format, richer data</td>
+    </tr>
+    <tr>
+        <td><strong>Command Sending</strong></td>
+        <td>SE_ReportObjectSpeed() API</td>
+        <td>UDP packets (heading, speed, wheel_angle)</td>
+        <td>Network protocol, language-agnostic</td>
+    </tr>
+    <tr>
+        <td><strong>Deployment</strong></td>
+        <td>Must run on same machine</td>
+        <td>Can run on separate machines</td>
+        <td>Distributed testing capability</td>
+    </tr>
+    <tr>
+        <td><strong>Language Binding</strong></td>
+        <td>Python ctypes required</td>
+        <td>Any language with UDP support</td>
+        <td>Technology flexibility</td>
+    </tr>
+</table>
+
+<h2>📋 Step-by-Step Transition</h2>
+
+<h3>Step 1: Change Controller Type in Scenario</h3>
+
+<p><strong>In analysis/2:</strong> Using ExternalController</p>
+<div class="code-block">
+&lt;Controller name="ExternalController"&gt;
+    &lt;Properties&gt;
+        &lt;Property name="esminiController" value="ExternalController" /&gt;
+        &lt;Property name="mode" value="additive" /&gt;
+    &lt;/Properties&gt;
+&lt;/Controller&gt;
+</div>
+
+<p><strong>In analysis/3:</strong> Using UDPDriverController</p>
+<div class="code-block">
+&lt;Controller name="UDPDriverController"&gt;
+    &lt;Properties&gt;
+        &lt;Property name="esminiController" value="UDPDriverController" /&gt;
+        &lt;Property name="port" value="53995" /&gt;
+        &lt;Property name="mode" value="VEHICLE_STATE_H" /&gt;
+        &lt;Property name="deadReckon" value="true" /&gt;
+    &lt;/Properties&gt;
+&lt;/Controller&gt;
+</div>
+
+<div class="note">
+    <strong>Key Parameters:</strong>
+    <ul>
+        <li><code>port="53995"</code> - UDP port where esmini listens for vehicle state commands</li>
+        <li><code>mode="VEHICLE_STATE_H"</code> - Minimal state: heading + speed</li>
+        <li><code>deadReckon="true"</code> - Enables dead reckoning between updates</li>
+    </ul>
+</div>
+
+<h3>Step 2: Split Into Separate Processes</h3>
+
+<p><strong>Process 1: esmini runner</strong></p>
+<div class="code-block">
+# run_esmini.sh
+../../esmini/bin/esmini \
+    --osc xosc/acc-test-ipc.xosc \
+    --osi_receiver_ip 127.0.0.1 \
+    --osi_receiver_port 48198 \
+    --window 1024 576
+</div>
+
+<p><strong>Process 2: ACC application</strong></p>
+<div class="code-block">
+# run_acc.sh
+python3 acc_application.py
+</div>
+
+<h3>Step 3: Implement IPC Communication</h3>
+
+<p><strong>Receiving OSI Data (ACC App → esmini):</strong></p>
+<div class="code-block">
+class IPCInterface:
+    def __init__(self):
+        # Listen for OSI data from esmini
+        self.osi_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.osi_sock.bind(('', 48198))
+        
+    def receive_osi_data(self):
+        data, addr = self.osi_sock.recvfrom(65536)
+        gt = GroundTruth()
+        gt.ParseFromString(data)  # Parse OSI protobuf
+        return gt
+</div>
+
+<p><strong>Sending Commands (ACC App → esmini):</strong></p>
+<div class="code-block">
+def send_vehicle_state(self, heading, speed, wheel_angle=0.0):
+    # Pack: heading(float), speed(float), wheelAngle(float), deadReckon(int)
+    message = struct.pack('fffi', heading, speed, wheel_angle, 1)
+    self.cmd_sock.sendto(message, ('127.0.0.1', 53995))
+</div>
+
+<h3>Step 4: Extract Vehicle States from OSI</h3>
+
+<div class="code-block">
+def extract_vehicle_states(gt):
+    ego_state = None
+    target_state = None
+    
+    for obj in gt.moving_object:
+        state = {
+            'id': obj.id.value,
+            'x': obj.base.position.x,
+            'y': obj.base.position.y,
+            'heading': obj.base.orientation.yaw,
+            'speed': sqrt(obj.base.velocity.x**2 + obj.base.velocity.y**2),
+            'lane_id': infer_lane_from_position(obj.base.position.y)
+        }
+        
+        if state['id'] == 0:
+            ego_state = state
+        elif state['id'] == 1:
+            target_state = state
+    
+    return ego_state, target_state
+</div>
+
+<h2>🔌 Communication Protocols</h2>
+
+<h3>OSI GroundTruth (esmini → ACC App)</h3>
+
+<div class="architecture-box">
+    <p><strong>Protocol:</strong> UDP with OSI protobuf serialization</p>
+    <p><strong>Port:</strong> 48198 (configurable)</p>
+    <p><strong>Frequency:</strong> Every simulation step (~50 Hz)</p>
+    <p><strong>Data Includes:</strong></p>
+    <ul>
+        <li>Timestamp</li>
+        <li>All moving objects (position, velocity, acceleration, orientation)</li>
+        <li>Road network topology</li>
+        <li>Lane boundaries</li>
+    </ul>
+</div>
+
+<h3>Vehicle State Commands (ACC App → esmini)</h3>
+
+<div class="architecture-box">
+    <p><strong>Protocol:</strong> UDP with binary struct</p>
+    <p><strong>Port:</strong> 53995 (configured in scenario)</p>
+    <p><strong>Frequency:</strong> Every control cycle (~50 Hz)</p>
+    <p><strong>Data Format (VEHICLE_STATE_H mode):</strong></p>
+    <div class="code-block">
+struct VehicleStateH {
+    float heading;        // Vehicle heading (radians)
+    float speed;          // Vehicle speed (m/s)
+    float wheel_angle;    // Steering wheel angle (radians)
+    int   dead_reckon;    // Enable dead reckoning (1=yes, 0=no)
+};
+    </div>
+</div>
+
+<h2>🚀 Running the IPC-based System</h2>
+
+<h3>Option 1: Manual Start (Two Terminals)</h3>
+
+<p><strong>Terminal 1:</strong> Start ACC application first (so it's ready to receive)</p>
+<div class="code-block">
+cd analysis/3
+./run_acc.sh
+</div>
+
+<p><strong>Terminal 2:</strong> Start esmini</p>
+<div class="code-block">
+cd analysis/3
+./run_esmini.sh
+</div>
+
+<h3>Option 2: Automated Test Script</h3>
+
+<div class="code-block">
+cd analysis/3
+./test_ipc.sh
+</div>
+
+<p>This script automatically:</p>
+<ul>
+    <li>Starts ACC application in background</li>
+    <li>Waits 2 seconds for initialization</li>
+    <li>Starts esmini</li>
+    <li>Handles cleanup on Ctrl+C</li>
+</ul>
+
+<h2>📊 Benefits of IPC Architecture</h2>
+
+<table class="comparison-table">
+    <tr>
+        <th>Benefit</th>
+        <th>Description</th>
+        <th>Use Case</th>
+    </tr>
+    <tr>
+        <td><strong>Process Isolation</strong></td>
+        <td>ACC crash won't affect esmini</td>
+        <td>Robust testing, development safety</td>
+    </tr>
+    <tr>
+        <td><strong>Distributed Testing</strong></td>
+        <td>Run esmini and ACC on different machines</td>
+        <td>HIL testing, cloud simulation</td>
+    </tr>
+    <tr>
+        <td><strong>Language Independence</strong></td>
+        <td>ACC can be written in C++, Rust, etc.</td>
+        <td>Integration with production code</td>
+    </tr>
+    <tr>
+        <td><strong>Standard Protocols</strong></td>
+        <td>OSI is industry standard</td>
+        <td>Tool interoperability, validation</td>
+    </tr>
+    <tr>
+        <td><strong>Real-time Monitoring</strong></td>
+        <td>Can log UDP packets independently</td>
+        <td>Debugging, analysis, validation</td>
+    </tr>
+    <tr>
+        <td><strong>Parallel Development</strong></td>
+        <td>Teams can work independently</td>
+        <td>Faster development cycles</td>
+    </tr>
+</table>
+
+<h2>⚠️ Challenges and Solutions</h2>
+
+<div class="warning">
+    <h3>Challenge 1: Timing and Synchronization</h3>
+    <p><strong>Problem:</strong> UDP packets can arrive out of order or be delayed</p>
+    <p><strong>Solution:</strong></p>
+    <ul>
+        <li>Enable dead reckoning in UDPDriverController</li>
+        <li>Include timestamps in all messages</li>
+        <li>Implement timeout handling (100ms timeout in ACC app)</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <h3>Challenge 2: OSI Protobuf Dependency</h3>
+    <p><strong>Problem:</strong> Requires OSI protobuf library installation</p>
+    <p><strong>Solution:</strong></p>
+    <ul>
+        <li>Fallback mode without OSI (using simplified parsing)</li>
+        <li>Document OSI installation: <code>pip install open-simulation-interface</code></li>
+    </ul>
+</div>
+
+<div class="warning">
+    <h3>Challenge 3: Startup Sequence</h3>
+    <p><strong>Problem:</strong> ACC app must be ready before esmini sends data</p>
+    <p><strong>Solution:</strong></p>
+    <ul>
+        <li>Start ACC application first</li>
+        <li>Add 2-second delay in test script</li>
+        <li>Implement connection handshake (future enhancement)</li>
+    </ul>
+</div>
+
+<h2>🔍 Debugging IPC Communication</h2>
+
+<h3>Monitor UDP Traffic</h3>
+
+<div class="code-block">
+# Monitor OSI data (port 48198)
+sudo tcpdump -i lo -n udp port 48198 -X
+
+# Monitor control commands (port 53995)
+sudo tcpdump -i lo -n udp port 53995 -X
+</div>
+
+<h3>Common Issues</h3>
+
+<table class="comparison-table">
+    <tr>
+        <th>Symptom</th>
+        <th>Likely Cause</th>
+        <th>Solution</th>
+    </tr>
+    <tr>
+        <td>No OSI data received</td>
+        <td>esmini started before ACC app</td>
+        <td>Restart in correct order</td>
+    </tr>
+    <tr>
+        <td>Vehicle not moving</td>
+        <td>Commands not reaching esmini</td>
+        <td>Check firewall, verify port 53995</td>
+    </tr>
+    <tr>
+        <td>Jerky motion</td>
+        <td>Packet loss or high latency</td>
+        <td>Increase dead reckoning tolerance</td>
+    </tr>
+    <tr>
+        <td>OSI parsing error</td>
+        <td>Wrong OSI version</td>
+        <td>Match OSI version with esmini (v3.5.0)</td>
+    </tr>
+</table>
+
+<h2>🎓 Next Steps: Integration with SOME/IP</h2>
+
+<div class="note">
+    <p>The IPC architecture in analysis/3 provides a foundation for integrating with automotive middleware like SOME/IP:</p>
+    <ul>
+        <li><strong>Replace UDP</strong> with SOME/IP service communication</li>
+        <li><strong>Define service interfaces</strong> for ACC control and sensor data</li>
+        <li><strong>Use CommonAPI</strong> for service discovery and method calls</li>
+        <li><strong>Add QoS policies</strong> for real-time requirements</li>
+    </ul>
+    <p>This transition path enables gradual migration from simple UDP to production-grade automotive communication.</p>
+</div>
+
+<h2>📁 File Structure</h2>
+
+<pre>
+analysis/3/
+├── xosc/
+│   └── acc-test-ipc.xosc        # Scenario with UDPDriverController
+├── xodr/
+│   └── straight_500m.xodr       # Road network
+├── models/
+│   └── straight_500m.osgb       # 3D model
+├── acc_application.py            # Independent ACC app
+├── run_esmini.sh                # Start esmini with OSI output
+├── run_acc.sh                   # Start ACC application
+└── test_ipc.sh                  # Automated test runner
+</pre>
+
+<h2>✅ Verification</h2>
+
+<p><strong>Success Criteria:</strong></p>
+<ul>
+    <li>✓ Ego vehicle accelerates from 1 m/s to 120 km/h</li>
+    <li>✓ ACC follows target vehicle when in same lane</li>
+    <li>✓ ACC switches to cruise mode when target changes lanes</li>
+    <li>✓ Console shows speed, distance, and mode changes</li>
+    <li>✓ Both processes can be started/stopped independently</li>
+</ul>
+
+<div class="note">
+    <p><strong>Test Command:</strong></p>
+    <div class="code-block">
+cd analysis/3
+./test_ipc.sh
+    </div>
+    <p>Watch for "FOLLOWING" and "CRUISE" mode transitions in console output.</p>
+</div>
+
+<hr>
+<p style="text-align: center; color: #777; margin-top: 40px;">
+    <em>This document explains the transition from embedded ACC (analysis/2) to IPC-based ACC (analysis/3)<br>
+    For questions, refer to esmini documentation: <a href="https://esmini.github.io/">https://esmini.github.io/</a></em>
+</p>
+
+</body>
+</html>
