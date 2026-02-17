@@ -7,7 +7,9 @@
                date="2026-02-17T10:00:00"
                description="Simple test scenario for OSI"
                author="acc-test"/>
-   <ParameterDeclarations/>
+   <ParameterDeclarations>
+      <ParameterDeclaration name="EgoSpeed" parameterType="double" value="72"/>
+   </ParameterDeclarations>
    <CatalogLocations>
       <VehicleCatalog>
          <Directory path="../../esmini/resources/xosc/Catalogs/Vehicles"/>
@@ -37,7 +39,7 @@
                      <SpeedAction>
                         <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0.0"/>
                         <SpeedActionTarget>
-                           <AbsoluteTargetSpeed value="15"/>
+                           <AbsoluteTargetSpeed value="${$EgoSpeed / 3.6}"/>
                         </SpeedActionTarget>
                      </SpeedAction>
                   </LongitudinalAction>
@@ -66,7 +68,7 @@
                <ConditionGroup>
                   <Condition name="StopCondition" delay="0" conditionEdge="rising">
                      <ByValueCondition>
-                        <SimulationTimeCondition value="10" rule="greaterThan"/>
+                        <SimulationTimeCondition value="20" rule="greaterThan"/>
                      </ByValueCondition>
                   </Condition>
                </ConditionGroup>
