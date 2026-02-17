@@ -32,11 +32,11 @@ This document describes a **3-tier middleware architecture** that bridges simula
 ### Key Architectural Principles
 
 1. **Middleware Owns Data Format**: The middleware defines the canonical data structures that ALL applications use
-2. **Simulator Adaptation**: Simulators adapt TO the middleware format (translation layer)
+2. **Simulator Adaptation**: Simulators adapt TO the middleware format (bidirectional translation)
 3. **IPC-Only Application Interface**: Applications never link to simulator code - only IPC
 4. **Multiple IPC Protocols**: UDP, TCP, SOME/IP, WebSocket - applications choose their transport
 5. **Pluggable Simulators**: Switch simulators without changing application code
-6. **Bidirectional Data Flow**: Perception data flows down, control commands flow up
+6. **Fully Bidirectional**: Perception flows Simulator→Apps, Control flows Apps→Simulator (closed loop)
 
 ## Architecture Overview
 
@@ -64,47 +64,54 @@ This document describes a **3-tier middleware architecture** that bridges simula
 ╚═══════════════════════════════════════════════════════════════════════════╝
 
     ┌─────────────────────────────────────────────────────────────────────┐
-    │  SIMULATOR ADAPTERS (Inbound - C++ API)                             │
+    │  SIMULATOR ADAPTERS (BIDIRECTIONAL - C++ API)                       │
     │  ┌────────────┐  ┌────────────┐  ┌────────────┐                   │
     │  │  Esmini    │  │ CarMaker   │  │  Custom    │                   │
     │  │  Adapter   │  │  Adapter   │  │  Adapter   │                   │
+    │  │ ↓getState  │  │ ↓getState  │  │ ↓getState  │                   │
+    │  │ ↑applyCtrl │  │ ↑applyCtrl │  │ ↑applyCtrl │                   │
     │  └─────┬──────┘  └─────┬──────┘  └─────┬──────┘                   │
-    │        │                │                │                          │
+    │        │↓ ↑             │↓ ↑             │↓ ↑                       │
     │        └────────────────┼────────────────┘                          │
-    │                         │                                           │
+    │                         │↓ Perception                               │
+    │                         │↑ Control                                  │
     │                         ▼                                           │
     │         ┌───────────────────────────────────┐                      │
     │         │  MIDDLEWARE DATA STRUCTURES       │                      │
     │         │  (Canonical Format - THE format)  │                      │
-    │         │  • VehicleState                   │                      │
-    │         │  • SceneState                     │                      │
-    │         │  • ControlCommand                 │                      │
-    │         │  • SensorData                     │                      │
+    │         │  • VehicleState      ─┐           │                      │
+    │         │  • SceneState         │ Perception│                      │
+    │         │  • SensorData        ─┘           │                      │
+    │         │  • ControlCommand    ─── Control  │                      │
     │         └───────────────┬───────────────────┘                      │
-    │                         │                                           │
+    │                         │↓ ↑                                        │
     │                         ▼                                           │
     │         ┌───────────────────────────────────┐                      │
     │         │  DATA PROCESSING CORE             │                      │
     │         │  • Transformation                 │                      │
     │         │  • Filtering                      │                      │
-    │         │  • Aggregation                    │                      │
-    │         │  • Validation                     │                      │
+    │         │  • Validation (both directions)   │                      │
     │         │  • History management             │                      │
+    │         │  • Command queuing & safety       │                      │
     │         └───────────────┬───────────────────┘                      │
-    │                         │                                           │
+    │                         │↓ Publish                                  │
+    │                         │↑ Receive                                  │
     └─────────────────────────┼───────────────────────────────────────────┘
-                              │
+                              │↓ ↑
     ┌─────────────────────────┼───────────────────────────────────────────┐
-    │  IPC ADAPTERS (Outbound - Network)                                  │
+    │  IPC ADAPTERS (BIDIRECTIONAL - Network)                             │
     │  ┌────────┐ ┌────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐    │
     │  │  UDP   │ │  TCP   │ │ SOME/IP  │ │WebSocket │ │  Custom  │    │
     │  │ Server │ │ Server │ │  Server  │ │  Server  │ │   IPC    │    │
+    │  │↓Pub ↑Rx│ │↓Pub ↑Rx│ │↓Evt ↑Mtd│ │↓Send ↑Rx│ │↓Send ↑Rx│    │
     │  └───┬────┘ └───┬────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘    │
-    └──────┼──────────┼───────────┼────────────┼────────────┼───────────┘
+    └──────┼↓↑────────┼↓↑─────────┼↓↑──────────┼↓↑──────────┼↓↑────────┘
            │          │           │            │            │
            │ UDP      │ TCP       │ SOME/IP    │ WebSocket  │ Custom
+           │ ↓Pub ↑Rx │ ↓Pub ↑Rx  │ ↓Evt ↑Cmd  │ ↓JSON ↑CMD │ Custom
            │          │           │            │            │
 ╔══════════▼══════════▼═══════════▼════════════▼════════════▼═══════════════╗
+║            ↑              ↑              ↑              ↑              ↑   ║
 ║                    TIER 3: APPLICATION LAYER                              ║
 ╚═══════════════════════════════════════════════════════════════════════════╝
 
@@ -112,44 +119,120 @@ This document describes a **3-tier middleware architecture** that bridges simula
     │    ACC     │  │Visualization│ │  Logging   │  │  Analysis  │
     │Application │  │    Tool     │  │  Service   │  │    Tool    │
     │ (Python)   │  │ (Web/JS)    │  │   (C++)    │  │ (MATLAB)   │
+    │            │  │             │  │            │  │            │
+    │ ↓ Receive  │  │ ↓ Receive   │  │ ↓ Receive  │  │ ↓ Receive  │
+    │   Perception│  │   Perception│  │   Perception│  │   Perception│
+    │            │  │             │  │            │  │            │
+    │ ↑ Send     │  │ ↑ Send      │  │            │  │            │
+    │   Control  │  │   Commands  │  │ (passive)  │  │ (passive)  │
     └────────────┘  └────────────┘  └────────────┘  └────────────┘
     
-    • Consume: VehicleState, SceneState, SensorData (perception)
-    • Produce: ControlCommand (actuation)
+    • RECEIVE: VehicleState, SceneState, SensorData (perception) ↓
+    • SEND: ControlCommand (actuation) ↑
     • Use middleware data format ONLY
-    • Connect via ANY supported IPC protocol
+    • Connect via ANY supported IPC protocol (bidirectional)
     • NO simulator library dependencies
+    • CLOSED LOOP: Send control, receive feedback
 ```
 
-### Data Flow
+### Bidirectional Data Flow
 
-**Perception Path (Simulator → Applications)**
+**BIDIRECTIONAL CLOSED LOOP**: Applications send control commands, receive perception feedback
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         SIMULATOR                                        │
+│                    (esmini / CarMaker / etc.)                            │
+└──────┬────────────────────────────────────────────────────────▲─────────┘
+       │                                                          │
+       │ PERCEPTION (Simulator → Apps)                           │ CONTROL (Apps → Simulator)
+       │ • Vehicle positions, velocities                         │ • Speed commands
+       │ • Scene geometry, road info                             │ • Acceleration setpoints
+       │ • Sensor data                                           │ • Steering inputs
+       │                                                          │
+┌──────▼──────────────────────────────────────────────────────────────────┐
+│                    SIMULATOR ADAPTER                                     │
+│  ┌─────────────────────┐              ┌─────────────────────┐          │
+│  │  getVehicles()      │              │  applyControl()     │          │
+│  │  getScene()         │              │  (receives from     │          │
+│  │  getSensors()       │              │   applications)     │          │
+│  └──────────┬──────────┘              └──────────▲──────────┘          │
+└─────────────┼─────────────────────────────────────┼─────────────────────┘
+              │                                      │
+              │ Translate: Simulator → Middleware    │ Translate: Middleware → Simulator
+              │                                      │
+┌─────────────▼──────────────────────────────────────┼─────────────────────┐
+│                MIDDLEWARE DATA (CANONICAL)          │                     │
+│         VehicleState, SceneState, SensorData        │  ControlCommand     │
+│                                                     │                     │
+│  ┌──────────────────────────────────────────────────┼──────────────────┐ │
+│  │            DATA PROCESSING CORE                  │                  │ │
+│  │  • Transform coordinates                         │                  │ │
+│  │  • Filter/validate data                          │                  │ │
+│  │  • Maintain history                              │                  │ │
+│  │  • Command validation & safety checks            │◄─────────────────┘ │
+│  └──────────────┬───────────────────────────────────┘                    │
+└─────────────────┼──────────────────────────────────────────────────────┬┘
+                  │                                                       │
+                  │ Serialize & Publish                                  │ Deserialize & Queue
+                  │                                                       │
+┌─────────────────▼───────────────────────────────────────────────────────▼┐
+│                        IPC ADAPTERS (BIDIRECTIONAL)                      │
+│  ┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐│
+│  │   UDP Adapter      │  │   TCP Adapter      │  │  SOME/IP Adapter   ││
+│  │ • Publish: 48198   │  │ • Publish: 50000   │  │ • Events (0x1234)  ││
+│  │ • Receive: 53995   │  │ • Receive: 50000   │  │ • Methods (0x1235) ││
+│  └─────────┬──────▲───┘  └─────────┬──────▲───┘  └─────────┬──────▲───┘│
+└────────────┼──────┼──────────────── ┼──────┼───────────────┼──────┼────┘
+             │      │                 │      │               │      │
+             │      │ UDP             │      │ TCP           │      │ SOME/IP
+    PUBLISH  │      │ RECEIVE         │      │               │      │
+             │      │                 │      │               │      │
+┌────────────▼──────┼─────────────────▼──────┼───────────────▼──────┼────┐
+│                   │  APPLICATIONS           │                      │    │
+│                   │                         │                      │    │
+│  ┌────────────────▼──────────┐  ┌──────────▼──────────────┐  ┌───▼────┴─────────┐
+│  │  ACC Application           │  │  Visualization Tool     │  │  Analysis Tool   │
+│  │  (Python/C++/MATLAB)       │  │  (Web/JavaScript)       │  │  (Python/MATLAB) │
+│  │                            │  │                         │  │                  │
+│  │  1. Receive perception ◄───┼──┼─┐                       │  │                  │
+│  │  2. Compute control        │  │ │                       │  │                  │
+│  │  3. Send commands ─────────┼──┼─┼───────────────────────┼──┼──────┐           │
+│  └────────────────────────────┘  │ │                       │  │      │           │
+│                                   │ └───────────────────────┼──┘      │           │
+│                                   └─────────────────────────┘         │           │
+└──────────────────────────────────────────────────────────────────────┼───────────┘
+                                                                        │
+                                            CONTROL COMMANDS            │
+                                            (back to middleware)        │
+                                                                        │
+                                            ┌───────────────────────────┘
+                                            │
+                                    Loop back to SIMULATOR via IPC
+```
+
+**Perception Path (Simulator → Apps)**: Real-time sensor/state data
 ```
 Simulator State (simulator-specific)
-    ↓
-[Simulator Adapter] translates to middleware format
-    ↓
-Middleware Data (VehicleState, SceneState) - canonical format
-    ↓
-[Processing Core] transforms/filters/validates
-    ↓
-[IPC Adapters] serialize & publish
-    ↓
-Applications receive via IPC (UDP/TCP/SOME-IP/etc.)
+    ↓ [Simulator Adapter::getVehicles/getScene/getSensors]
+Middleware Data (VehicleState, SceneState, SensorData) - canonical format
+    ↓ [Processing Core] transforms/filters/validates
+    ↓ [IPC Adapters] serialize & publish via UDP/TCP/SOME-IP
+Applications receive perception data
 ```
 
-**Control Path (Applications → Simulator)**
+**Control Path (Apps → Simulator)**: Commands flow back
 ```
-Application Decision
-    ↓
-[IPC Adapter] receives ControlCommand (middleware format)
-    ↓
-Middleware validates command
-    ↓
-[Simulator Adapter] translates to simulator API
-    ↓
-Simulator executes control
+Application computes control decision (ACC logic, path planning, etc.)
+    ↓ [IPC Adapter] sends ControlCommand (middleware format) via UDP/TCP/SOME-IP
+Middleware receives & validates command
+    ↓ [Simulator Adapter::applyControl] translates to simulator API
+Simulator executes control → affects vehicle dynamics
+    ↓ (loop back to perception path)
+Next perception update reflects control result
 ```
+
+**This is a CLOSED LOOP SYSTEM**: Control affects simulation, simulation affects perception, perception drives next control decision.
 
 ## Middleware Data Structures (Canonical Format)
 
@@ -396,11 +479,14 @@ struct SensorData {
 } // namespace middleware::data
 ```
 
-## Simulator Adapters (Tier 1 → Tier 2)
+## Simulator Adapters (Tier 1 ↔ Tier 2)
 
-**Purpose**: Translate simulator-specific data ↔ middleware canonical format
+**Purpose**: BIDIRECTIONAL translation between simulator and middleware
 
-**Key Point**: One adapter per simulator. Applications never see simulator APIs.
+**Key Point**: 
+- **OUTBOUND** (Simulator → Middleware): Extract perception data (getVehicles, getScene, getSensors)
+- **INBOUND** (Middleware → Simulator): Apply control commands (applyControl)
+- Applications never see simulator APIs - only middleware format via IPC
 
 ### simulator_interface.h
 
@@ -1199,12 +1285,14 @@ ipc:
 
 ## Application Integration
 
-### Example: ACC Application (Python via UDP)
+### Example: ACC Application (Python via UDP) - BIDIRECTIONAL
 
 ```python
 #!/usr/bin/env python3
 """
-ACC application - connects to middleware via UDP
+ACC application - BIDIRECTIONAL communication with middleware via UDP
+- RECEIVES perception data (vehicles, scene) on port 48198
+- SENDS control commands (speed setpoints) to port 53995
 """
 
 import socket
@@ -1238,49 +1326,70 @@ class ControlCommand:
         return data
 
 def main():
-    # Connect to middleware
+    # BIDIRECTIONAL UDP setup
+    
+    # RECEIVE socket: Listen for perception data from middleware
     recv_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     recv_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    recv_sock.bind(('', 48198))
+    recv_sock.bind(('', 48198))  # Middleware publishes on 48198
     
-    # Join multicast group
+    # Join multicast group (if middleware uses multicast)
     mreq = struct.pack('4sl', socket.inet_aton('239.255.0.1'), socket.INADDR_ANY)
     recv_sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
     
+    # SEND socket: Send control commands to middleware
     send_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     
-    print("ACC application connected to middleware")
-    print("Receiving perception data and sending control commands...")
+    print("ACC application connected to middleware (BIDIRECTIONAL)")
+    print("  ↓ Receiving perception data on port 48198")
+    print("  ↑ Sending control commands to port 53995")
+    print("")
+    
+    frame_count = 0
     
     while True:
-        # Receive perception data from middleware
+        # ============================================================
+        # STEP 1: RECEIVE perception data from middleware
+        # ============================================================
         data, addr = recv_sock.recvfrom(65536)
         
-        # Parse vehicle states
+        # Parse vehicle states (middleware format)
         vehicles = parse_vehicles(data)
         
         if not vehicles:
             continue
         
         ego = vehicles[0]
+        frame_count += 1
         
-        # Simple ACC logic
-        target_speed = 20.0  # m/s
+        # ============================================================
+        # STEP 2: COMPUTE control decision (ACC algorithm)
+        # ============================================================
+        target_speed = 20.0  # m/s (default cruise speed)
         
-        # Find lead vehicle
+        # Find lead vehicle in same lane
         lead = find_lead_vehicle(ego, vehicles[1:])
         if lead:
-            # Following mode
+            # Following mode - maintain safe distance
             distance = lead.x - ego.x
             time_gap = distance / max(ego.speed, 0.1)
             if time_gap < 2.0:
+                # Too close - slow down
                 target_speed = min(ego.speed - 2.0, lead.speed)
         
-        # Send control command back to middleware
+        # ============================================================
+        # STEP 3: SEND control command back to middleware
+        # ============================================================
         cmd = ControlCommand(ego.id, target_speed)
         send_sock.sendto(cmd.serialize(), ('127.0.0.1', 53995))
         
-        print(f"Frame: ego_speed={ego.speed:.1f}, target={target_speed:.1f}")
+        # ============================================================
+        # STEP 4: Next iteration - receive updated perception
+        #         (which reflects our control command)
+        # ============================================================
+        if frame_count % 100 == 0:
+            print(f"Frame {frame_count}: ego_speed={ego.speed:.1f} m/s, "
+                  f"target={target_speed:.1f} m/s, lead={'Yes' if lead else 'No'}")
 
 if __name__ == '__main__':
     main()
@@ -1345,37 +1454,44 @@ sim_middleware/
 
 ## Key Advantages of This Architecture
 
-### 1. **Clear Separation of Concerns**
+### 1. **Fully Bidirectional Communication**
+- **Perception Flow**: Simulator → Middleware → Applications
+- **Control Flow**: Applications → Middleware → Simulator
+- **Closed Loop**: Control affects simulation, simulation affects next perception
+- Real-time feedback loop at 100+ Hz
+
+### 2. **Clear Separation of Concerns**
 - **Simulator Layer**: Physics, dynamics (esmini, CarMaker)
-- **Middleware Layer**: Data translation, IPC management
+- **Middleware Layer**: Data translation (both ways), IPC management, validation
 - **Application Layer**: Business logic (ACC, viz, logging)
 
-### 2. **Simulator Independence**
+### 3. **Simulator Independence**
 - Applications use middleware format ONLY
 - Switch simulators without touching application code
-- Add new simulators by implementing `ISimulator`
+- Add new simulators by implementing `ISimulator` (bidirectional interface)
 
-### 3. **Multiple IPC Options**
-- UDP: Fast, multicast capable
-- TCP: Reliable, connection-oriented
-- SOME/IP: Automotive standard
-- WebSocket: Web-based tools
+### 4. **Multiple IPC Options (All Bidirectional)**
+- UDP: Fast, multicast capable, pub/sub pattern
+- TCP: Reliable, connection-oriented, request/response
+- SOME/IP: Automotive standard, events + methods
+- WebSocket: Web-based tools, JSON messaging
 
-### 4. **Language Agnostic**
+### 5. **Language Agnostic**
 - Python, MATLAB, JavaScript, C++
 - Any language with socket/IPC support
 - No simulator library dependencies
+- Same bidirectional protocol for all
 
-### 5. **Scalable & Distributed**
+### 6. **Scalable & Distributed**
 - Run applications on different machines
-- Multiple applications simultaneously
-- One middleware, many consumers
+- Multiple applications simultaneously (many-to-one control supported)
+- One middleware, many consumers AND producers
 
-### 6. **Production Ready**
+### 7. **Production Ready**
 - Uses automotive standards (SOME/IP)
 - Supports CarMaker (industry standard)
-- Real-time capable
-- Comprehensive error handling
+- Real-time capable with closed-loop control
+- Comprehensive error handling and command validation
 
 ## Implementation Phases
 
